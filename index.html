@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>あの時代 ― anojidai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#0B4870;--jp:#3F7D58;--mc:#9A6B3F;--red:#C0261B;--paper:#F7F5EF;--ink:#16191a}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.7 "Noto Sans JP",sans-serif;color:var(--ink);background:var(--paper)}
+header{background:var(--sea);color:#fff;padding:clamp(40px,8vw,96px) max(5vw,16px)}
+h1{font-family:"Noto Serif JP",serif;font-size:clamp(36px,6vw,56px);line-height:1.1;margin:0 0 12px}
+header p{margin:0;font-size:18px;color:#d8e6ee}
+main{max-width:960px;margin:0 auto;padding:40px max(5vw,16px);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+a.card{display:block;text-decoration:none;color:inherit;background:#fff;padding:22px;border-top:5px solid var(--mc)}
+a.card.jp{border-top-color:var(--jp)}
+a.card h2{font-family:"Noto Serif JP",serif;font-size:22px;margin:0 0 6px}
+a.card:hover h2,a.card:focus-visible h2{color:var(--red)}
+a.card:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+.soon{opacity:.6}
+footer{max-width:960px;margin:0 auto;padding:0 max(5vw,16px) 40px;font-size:13px;color:#4b5552}
+</style>
+</head>
+<body>
+<header>
+<h1>あの時代</h1>
+<p>「あの時代」は遠くない。長野県・中川村の人々の歩みから、近代日本と大陸の歴史を数字と地図でたどる。</p>
+</header>
+<main>
+<a class="card" href="manmo-map/"><h2>満蒙開拓の地図</h2><p>中川村から満州へ。渡満、ソ連侵攻、逃避行、抑留、引揚げ、残留と帰国を地図でたどる。</p></a>
+<a class="card jp soon" href="timeline/"><h2>年表（準備中）</h2><p>1894年の日清戦争から1945年の敗戦、そしてその後まで。</p></a>
+</main>
+<footer>数字は出典を確認できたものだけを掲載。出典は各ページに記載しています。</footer>
+</body>
+</html>
