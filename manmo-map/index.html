@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>満蒙開拓 ― 中川村から満州へ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 落ち着いた資料館の解説、事実は黒、強調だけ赤
+   IDEA: 海を渡る人の流れを一枚の地図でたどる「動く歴史地図帳」
+   PICTURE: 画面いっぱいの東アジア地図。日本は森の緑、満州は開拓地の茶、海は深い青
+   COLOUR and TYPE: 海 #0B4870、日本 #3F7D58、満州 #9A6B3F、強調 #C0261B／Noto Serif JP + Noto Sans JP
+   LAYOUT: 左に物語パネル、右に地図。下に章の目盛りと前後ボタン。狭い画面ではパネルが下 */
+:root{--sea:#0B4870;--sea2:#083656;--jp:#3F7D58;--mc:#9A6B3F;--red:#C0261B;--ink:#16191a;--paper:#F7F5EF;--muted:#4b5552}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:16px/1.65 "Noto Sans JP",sans-serif;color:var(--ink);background:var(--sea2);overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(320px,420px) 1fr;grid-template-rows:1fr auto;height:100dvh}
+#map{grid-column:2;grid-row:1;position:relative;background:radial-gradient(ellipse at 60% 40%,#0F5A8A 0%,var(--sea) 45%,var(--sea2) 100%)}
+.panel{grid-column:1;grid-row:1 / span 2;background:var(--paper);overflow-y:auto;padding:28px 26px 24px;display:flex;flex-direction:column;gap:14px;border-right:1px solid #d9d3c4}
+.kicker{font-size:13px;color:var(--jp);font-weight:700}
+h1{font-family:"Noto Serif JP",serif;font-weight:900;font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0;text-wrap:balance}
+h2{font-family:"Noto Serif JP",serif;font-weight:900;font-size:22px;line-height:1.3;margin:4px 0 0}
+p{margin:0}
+.red{color:var(--red);font-weight:700}
+.big{font-family:"Noto Serif JP",serif;font-weight:900;font-size:clamp(30px,4vw,40px);line-height:1.1;white-space:nowrap}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fig{background:#fff;border-top:3px solid var(--sea);padding:10px 12px}
+.fig b{display:block;font-family:"Noto Serif JP",serif;font-size:24px;font-weight:900;white-space:nowrap}
+.fig span{font-size:13px;color:var(--muted)}
+.rows{display:flex;flex-direction:column;gap:5px;font-size:13px}
+.row{display:grid;grid-template-columns:8.5em 1fr 4.2em;gap:8px;align-items:center}
+.bar{height:12px;display:flex;background:#e6e1d4}
+.bar i{display:block;height:100%}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:4px;vertical-align:-1px}
+.src{font-size:12px;color:var(--muted);border-top:1px solid #d9d3c4;padding-top:8px;margin-top:auto}
+.tl{font-size:13px;display:flex;flex-direction:column;gap:4px;border-left:2px solid var(--jp);padding-left:10px}
+.tl b{color:var(--jp)}
+.nav{grid-column:2;grid-row:2;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(8,54,86,.92);color:#fff}
+.nav button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer;border-radius:4px}
+.nav button.primary{background:#F7F5EF;color:var(--sea2);border-color:#F7F5EF;font-weight:700}
+.nav button:disabled{opacity:.35;cursor:default}
+.nav button:focus-visible,.dots button:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}
+.dots{display:flex;gap:4px;flex:1;overflow-x:auto;padding:4px 0}
+.dots button{flex:none;min-height:36px;padding:0 10px;font-size:12px;border:0;border-radius:18px;background:rgba(255,255,255,.12);color:#dfe8ee}
+.dots button[aria-current=true]{background:#F7F5EF;color:var(--sea2);font-weight:700}
+.maplabel{position:absolute;left:14px;top:12px;color:#eaf2f6;font-size:12px;background:rgba(8,54,86,.6);padding:4px 8px;border-radius:3px;pointer-events:none}
+.err{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:24px;text-align:center}
+@media(max-width:760px){
+ body{overflow:auto}
+ .app{grid-template-columns:1fr;grid-template-rows:52vh auto auto;height:auto}
+ #map{grid-column:1;grid-row:1}
+ .nav{grid-column:1;grid-row:2;position:sticky;top:0;z-index:2}
+ .panel{grid-column:1;grid-row:3;border-right:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<section class="panel" id="panel" aria-live="polite"></section>
+<div id="map" role="img" aria-label="東アジアの地図。中川村から満州への移住、ソ連侵攻、抑留、引揚げの流れを示す"><span class="maplabel" id="maplabel">地図</span></div>
+<nav class="nav" aria-label="章の移動">
+<button id="prev" type="button">前へ</button>
+<div class="dots" id="dots"></div>
+<button id="next" type="button" class="primary">次へ</button>
+</nav>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
+<script>
+{
+const K = [{"n":1,"name":"弥栄村","zaiseki":176,"shibo":66,"kikan":109,"lon":130.62,"lat":46.87,"okuri":"全国","olon":138.19,"olat":36.65},{"n":2,"name":"千振","zaiseki":189,"shibo":52,"kikan":137,"lon":130.33,"lat":46.36,"okuri":"全国","olon":138.19,"olat":36.65},{"n":3,"name":"瑞穂村","zaiseki":171,"shibo":133,"kikan":32,"lon":127.45,"lat":47.37,"okuri":"全国","olon":138.19,"olat":36.65},{"n":4,"name":"開原城子河","zaiseki":51,"shibo":36,"kikan":14,"lon":127.74,"lat":44.66,"okuri":"全国","olon":138.19,"olat":36.65},{"n":5,"name":"哈達河","zaiseki":203,"shibo":165,"kikan":34,"lon":130.97,"lat":45.58,"okuri":"全国","olon":138.19,"olat":36.65},{"n":6,"name":"黒台信濃村","zaiseki":1610,"shibo":1055,"kikan":464,"lon":131.77,"lat":45.73,"okuri":"全県","olon":138.19,"olat":36.65},{"n":7,"name":"白山子","zaiseki":95,"shibo":16,"kikan":79,"lon":126.48,"lat":43.87,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":8,"name":"江密峰","zaiseki":116,"shibo":14,"kikan":99,"lon":126.92,"lat":44.14,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":9,"name":"双河鎮","zaiseki":129,"shibo":37,"kikan":91,"lon":126.17,"lat":43.6,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":10,"name":"水曲柳","zaiseki":1094,"shibo":314,"kikan":742,"lon":127.25,"lat":44.84,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":11,"name":"高山子","zaiseki":128,"shibo":15,"kikan":106,"lon":121.83,"lat":41.71,"okuri":"全県","olon":138.19,"olat":36.65},{"n":12,"name":"呼倫貝爾笠井村","zaiseki":28,"shibo":7,"kikan":21,"lon":122.16,"lat":49.44,"okuri":"全国","olon":138.19,"olat":36.65},{"n":13,"name":"南五道崗長野村","zaiseki":1371,"shibo":868,"kikan":461,"lon":131.39,"lat":46.02,"okuri":"全県","olon":138.19,"olat":36.65},{"n":14,"name":"大日向村","zaiseki":795,"shibo":401,"kikan":392,"lon":127.33,"lat":44.4,"okuri":"南佐久","olon":138.5,"olat":36.07},{"n":15,"name":"中和鎮信濃村","zaiseki":1159,"shibo":639,"kikan":469,"lon":129.09,"lat":45.2,"okuri":"全県","olon":138.19,"olat":36.65},{"n":16,"name":"西弥栄村","zaiseki":43,"shibo":22,"kikan":20,"lon":130.27,"lat":46.59,"okuri":"全国","olon":138.19,"olat":36.65},{"n":17,"name":"張家屯信濃村","zaiseki":1223,"shibo":748,"kikan":435,"lon":128.16,"lat":46.05,"okuri":"全県","olon":138.19,"olat":36.65},{"n":18,"name":"富士見分村","zaiseki":935,"shibo":254,"kikan":679,"lon":127.18,"lat":46.04,"okuri":"諏訪","olon":138.1,"olat":36.03},{"n":19,"name":"川路村","zaiseki":552,"shibo":148,"kikan":393,"lon":127.8,"lat":46.02,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":20,"name":"泰阜村","zaiseki":1069,"shibo":548,"kikan":412,"lon":130.66,"lat":46.26,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":21,"name":"読書村","zaiseki":722,"shibo":424,"kikan":244,"lon":130.19,"lat":46.01,"okuri":"西筑摩","olon":137.7,"olat":35.85},{"n":22,"name":"蓼科郷","zaiseki":569,"shibo":329,"kikan":201,"lon":129.56,"lat":46.43,"okuri":"北佐久","olon":138.45,"olat":36.3},{"n":23,"name":"下伊那郷","zaiseki":970,"shibo":428,"kikan":508,"lon":129.27,"lat":46.12,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":24,"name":"千代村","zaiseki":465,"shibo":191,"kikan":267,"lon":129.7,"lat":46.69,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":25,"name":"上久堅村","zaiseki":811,"shibo":523,"kikan":231,"lon":128.58,"lat":45.99,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":26,"name":"康平長野","zaiseki":249,"shibo":36,"kikan":206,"lon":123.91,"lat":42.92,"okuri":"松本","olon":137.97,"olat":36.24},{"n":27,"name":"大門村","zaiseki":713,"shibo":381,"kikan":308,"lon":130.67,"lat":45.97,"okuri":"小県","olon":138.25,"olat":36.4},{"n":28,"name":"高社郷","zaiseki":715,"shibo":573,"kikan":124,"lon":132.46,"lat":47.17,"okuri":"下高井","olon":138.4,"olat":36.75},{"n":29,"name":"下水内郷","zaiseki":619,"shibo":375,"kikan":199,"lon":132.42,"lat":46.65,"okuri":"下水内","olon":138.37,"olat":36.85},{"n":30,"name":"更級郷","zaiseki":495,"shibo":418,"kikan":72,"lon":132.83,"lat":47.31,"okuri":"更級","olon":138.05,"olat":36.53},{"n":31,"name":"芙蓉郷","zaiseki":390,"shibo":190,"kikan":190,"lon":125.88,"lat":48.34,"okuri":"東筑摩","olon":138.0,"olat":36.3},{"n":32,"name":"千曲郷","zaiseki":579,"shibo":339,"kikan":219,"lon":131.24,"lat":45.47,"okuri":"南佐久","olon":138.5,"olat":36.07},{"n":33,"name":"八ケ岳郷","zaiseki":746,"shibo":320,"kikan":417,"lon":127.19,"lat":48.63,"okuri":"諏訪","olon":138.1,"olat":36.03},{"n":34,"name":"埴科郷","zaiseki":308,"shibo":218,"kikan":77,"lon":132.69,"lat":46.75,"okuri":"埴科","olon":138.15,"olat":36.53},{"n":35,"name":"黒姫郷","zaiseki":166,"shibo":108,"kikan":39,"lon":126.24,"lat":48.74,"okuri":"上水内","olon":138.18,"olat":36.78},{"n":36,"name":"佐久郷","zaiseki":531,"shibo":307,"kikan":207,"lon":127.49,"lat":46.35,"okuri":"北佐久","olon":138.45,"olat":36.3},{"n":37,"name":"伊那富","zaiseki":182,"shibo":96,"kikan":81,"lon":126.26,"lat":49.0,"okuri":"上伊那","olon":137.95,"olat":35.85},{"n":38,"name":"第一木曽郷","zaiseki":114,"shibo":62,"kikan":47,"lon":126.65,"lat":49.0,"okuri":"西筑摩","olon":137.7,"olat":35.85},{"n":39,"name":"小県郷","zaiseki":385,"shibo":202,"kikan":174,"lon":128.63,"lat":45.51,"okuri":"小県","olon":138.25,"olat":36.4},{"n":40,"name":"小諸郷","zaiseki":253,"shibo":49,"kikan":202,"lon":123.2,"lat":42.92,"okuri":"北佐久","olon":138.45,"olat":36.3},{"n":41,"name":"城子溝","zaiseki":66,"shibo":25,"kikan":41,"lon":131.12,"lat":44.22,"okuri":"全国","olon":138.19,"olat":36.65},{"n":42,"name":"東筑摩","zaiseki":373,"shibo":188,"kikan":160,"lon":128.93,"lat":46.35,"okuri":"東筑摩","olon":138.0,"olat":36.3},{"n":43,"name":"上高井","zaiseki":204,"shibo":93,"kikan":98,"lon":131.69,"lat":46.5,"okuri":"上高井","olon":138.32,"olat":36.65},{"n":44,"name":"南安曇郷","zaiseki":154,"shibo":97,"kikan":53,"lon":131.36,"lat":46.46,"okuri":"南安曇","olon":137.9,"olat":36.3},{"n":45,"name":"信磨村","zaiseki":178,"shibo":23,"kikan":155,"lon":125.0,"lat":43.92,"okuri":"全県","olon":138.19,"olat":36.65},{"n":46,"name":"三峯郷","zaiseki":294,"shibo":129,"kikan":154,"lon":123.01,"lat":48.05,"okuri":"上伊那","olon":137.95,"olat":35.85},{"n":47,"name":"富貴原郷","zaiseki":303,"shibo":93,"kikan":196,"lon":123.1,"lat":48.77,"okuri":"上伊那","olon":137.95,"olat":35.85},{"n":48,"name":"伊南郷","zaiseki":264,"shibo":100,"kikan":148,"lon":123.52,"lat":48.77,"okuri":"上伊那","olon":137.95,"olat":35.85},{"n":49,"name":"落合","zaiseki":202,"shibo":81,"kikan":121,"lon":127.05,"lat":49.0,"okuri":"諏訪","olon":138.1,"olat":36.03},{"n":50,"name":"第二木曽郷","zaiseki":502,"shibo":245,"kikan":247,"lon":126.31,"lat":48.46,"okuri":"西筑摩","olon":137.7,"olat":35.85},{"n":51,"name":"西東安","zaiseki":91,"shibo":30,"kikan":52,"lon":131.5,"lat":45.33,"okuri":"全国","olon":138.19,"olat":36.65},{"n":52,"name":"宝興長野郷","zaiseki":181,"shibo":89,"kikan":80,"lon":129.06,"lat":45.61,"okuri":"長野市","olon":138.19,"olat":36.65},{"n":53,"name":"南信濃郷","zaiseki":486,"shibo":307,"kikan":158,"lon":133.17,"lat":46.96,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":54,"name":"岡谷郷","zaiseki":144,"shibo":69,"kikan":72,"lon":127.55,"lat":49.03,"okuri":"諏訪","olon":138.1,"olat":36.03},{"n":55,"name":"飯田郷","zaiseki":110,"shibo":84,"kikan":22,"lon":128.9,"lat":45.99,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":56,"name":"松本郷","zaiseki":294,"shibo":49,"kikan":239,"lon":123.58,"lat":43.19,"okuri":"松本","olon":137.97,"olat":36.24},{"n":57,"name":"北安曇郷","zaiseki":231,"shibo":112,"kikan":112,"lon":127.25,"lat":42.94,"okuri":"北安曇","olon":137.85,"olat":36.5},{"n":58,"name":"嫩江","zaiseki":56,"shibo":9,"kikan":35,"lon":125.82,"lat":49.39,"okuri":"全国","olon":138.19,"olat":36.65},{"n":59,"name":"長野県報国農場","zaiseki":44,"shibo":10,"kikan":31,"lon":128.05,"lat":45.51,"okuri":"全県","olon":138.19,"olat":36.65},{"n":60,"name":"長野県農業会報国農場","zaiseki":295,"shibo":62,"kikan":233,"lon":129.85,"lat":46.95,"okuri":"全県","olon":138.19,"olat":36.65},{"n":61,"name":"楢川村","zaiseki":188,"shibo":71,"kikan":116,"lon":127.49,"lat":45.86,"okuri":"西筑摩","olon":137.7,"olat":35.85},{"n":62,"name":"下伊那報国農場","zaiseki":28,"shibo":25,"kikan":2,"lon":132.93,"lat":46.87,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":63,"name":"阿智郷","zaiseki":196,"shibo":121,"kikan":63,"lon":133.14,"lat":47.5,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":64,"name":"南佐久郷","zaiseki":21,"shibo":2,"kikan":19,"lon":121.91,"lat":40.98,"okuri":"南佐久","olon":138.5,"olat":36.07},{"n":65,"name":"河野村","zaiseki":95,"shibo":70,"kikan":25,"lon":125.75,"lat":44.07,"okuri":"下伊那","olon":137.85,"olat":35.5},{"n":66,"name":"上高井郷報国農場","zaiseki":100,"shibo":23,"kikan":71,"lon":132.01,"lat":46.58,"okuri":"上高井","olon":138.32,"olat":36.65},{"n":67,"name":"御嶽郷","zaiseki":30,"shibo":12,"kikan":18,"lon":130.6,"lat":47.33,"okuri":"西筑摩","olon":137.7,"olat":35.85}];
+const NK = [["第1次弥栄村長野区",6,3,3,0,0],["第2次千振郷長野区",7,6,1,0,0],["第3次瑞穂村信濃区",5,1,4,0,0],["第4次哈達河村長野区",6,1,5,0,0],["呼倫貝爾笠井村",4,2,2,0,0],["第5次黒台信濃村",23,3,15,2,3],["第6次南五道崗長野村",182,38,110,7,27],["第7次中和鎮信濃村",14,7,6,0,1],["第8次老石房川路村",18,6,8,3,1],["和歌山開拓団",5,3,2,0,0]];
+const KT = [["水曲柳",6,3,2,0,1],["第6次南五道崗長野村",6,2,2,2,0],["第7次中和鎮信濃村",26,9,14,0,3],["第11次苗地伊南郷",6,5,0,0,1]];
+const P = {nakagawa:[137.94,35.63],nagano:[138.19,36.65],tsuruga:[136.07,35.65],niigata:[139.05,37.92],shimonoseki:[130.93,33.95],uchihara:[140.37,36.36],rajin:[130.30,42.24],seishin:[129.78,41.78],dairen:[121.60,38.92],harbin:[126.63,45.75],shinkyo:[125.32,43.88],hoten:[123.43,41.80],jamusu:[130.37,46.80],botanko:[129.60,44.58],korotou:[120.83,40.75],sasebo:[129.72,33.16],hakata:[130.40,33.60],nahotoka:[132.90,42.80],maizuru:[135.33,35.47]};
+const MANCHU=[[119.9,53.3],[121.5,53.3],[123.5,53.5],[125.5,52.9],[126.6,51.8],[127.5,49.8],[129.5,49.3],[131.0,47.7],[133.0,48.2],[134.7,48.3],[134.2,46.5],[133.2,45.0],[132.0,45.2],[131.0,44.8],[131.2,43.4],[130.6,42.4],[129.0,42.0],[128.0,41.5],[126.5,41.4],[125.0,40.4],[124.3,39.9],[122.2,39.4],[121.2,38.8],[121.9,40.1],[121.0,40.8],[119.8,40.0],[118.0,40.2],[117.0,40.6],[116.5,41.6],[117.5,42.5],[117.5,44.5],[116.5,45.5],[115.5,47.5],[116.0,49.5],[117.8,49.6],[119.0,50.3],[119.5,52.0]];
+const CAMPS=[["沿海地方（ウラジオストク）",131.90,43.12],["ハバロフスク地方",135.07,48.48],["アムール州",127.53,50.27],["チタ州（ザバイカル）",113.50,52.03],["イルクーツク州",104.30,52.29],["クラスノヤルスク地方",92.87,56.01],["カザフスタン",73.10,49.80],["ウズベキスタン（タシケント）",69.24,41.30],["モンゴル（ウランバートル）",106.90,47.90]];
+const fmt=n=>n.toLocaleString('ja-JP');
+const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+const TOT={z:sum(K,'zaiseki'),s:sum(K,'shibo'),k:sum(K,'kikan')};
+const RED='#C0261B',BROWN='#9A6B3F',GREEN='#3F7D58',CREAM='#F7F5EF',GOLD='#F2C14E';
+
+function nkRows(arr){const mx=Math.max(...arr.map(r=>r[1]));return arr.map(r=>`<div class="row"><span>${r[0]}</span><div class="bar" style="width:${Math.max(4,r[1]/mx*100)}%"><i style="width:${r[2]/r[1]*100}%;background:#5E87A3"></i><i style="width:${r[3]/r[1]*100}%;background:${RED}"></i><i style="width:${(r[4]+r[5])/r[1]*100}%;background:#b9b1a0"></i></div><span class="num">${r[1]}人</span></div>`).join('')}
+const LEG=`<div class="legend"><span><i style="background:#5E87A3"></i>帰還</span><span><i style="background:${RED}"></i>死亡</span><span><i style="background:#b9b1a0"></i>未帰還・不明</span></div>`;
+const topDeaths=[...K].sort((a,b)=>b.shibo-a.shibo).slice(0,6);
+
+const STEPS=[
+{key:'start',label:'はじめに',center:[128,42],zoom:2.4,html:()=>`<span class="kicker">読書会資料｜『鍬を握る　満蒙開拓からの問い』を読む</span><h1>中川村から満州へ ― 海を渡った人々の地図</h1><p>長野県の小さな村から、どれだけの人が、どこへ渡り、どうなったのか。「次へ」を押すと、地図の上で話が進みます。</p><p>日本は<b style="color:${GREEN}">緑</b>、満州は<b style="color:${BROWN}">茶</b>、強調は<span class="red">赤</span>で示します。</p><div class="src">ファーストドラフト。数字は出典を確認できたものだけを載せています。</div>`},
+{key:'nakagawa',label:'中川村',center:[138.2,36.0],zoom:30,html:()=>`<span class="kicker">01 中川村（旧南向村・旧片桐村）</span><h2>村から渡満した393名のうち、<span class="red">186名</span>が亡くなった</h2><p>旧南向村は昭和13年に「満州分村特別指定村」となり、南五道崗長野村に「南向屯」をつくるため182人（27戸）を送り出しました。</p><div class="figs"><div class="fig"><span>南向村 農業移民</span><b>270人</b><span>死亡 <span class="red">156</span>・帰還 70</span></div><div class="fig"><span>片桐村 農業移民</span><b>44人</b><span>死亡 <span class="red">18</span>・帰還 19</span></div><div class="fig"><span>南向村 青少年義勇軍</span><b>32人</b><span>死亡 9・帰還 20</span></div><div class="fig"><span>片桐村 青少年義勇軍</span><b>11人</b><span>死亡 3・帰還 6</span></div></div><b style="font-size:14px">南向村の開拓団別（人数）</b><div class="rows">${nkRows(NK)}</div>${LEG}<b style="font-size:14px">片桐村の開拓団別</b><div class="rows">${nkRows(KT)}</div><div class="src">中川村歴史民俗資料館『平成27年度特別展　満蒙開拓と中川村』（表・本文）。表の合計と本文の数字（片桐村44人／43名、死亡193人／186名）には差があります。</div>`},
+{key:'nagano',label:'長野県',center:[138.1,36.1],zoom:22,html:()=>`<span class="kicker">02 長野県</span><h2>長野県から満州へ <span class="red">37,859人</span></h2><div class="figs"><div class="fig"><span>開拓団員</span><b>31,264人</b></div><div class="fig" style="border-top-color:${GREEN}"><span>青少年義勇軍隊員</span><b>6,595人</b></div></div><p>都道府県別で最も多くを送り出したのが長野県でした。全国では約27万人が開拓団として渡っています。地図の点は、県関係の開拓団を送り出した郡・地域です。</p><p style="font-size:13px;color:var(--muted)">37,859人は「計画したが戦況の変化などで送出しなかった数を含む」。他の都道府県の人数は次の版で調べて加えます。</p><div class="src">『鍬を握る　満蒙開拓からの問い』11・15ページ（「満州開拓史」を基に作成）</div>`},
+{key:'route',label:'渡満の道',center:[134,39],zoom:4.2,html:()=>`<span class="kicker">03 海を渡る</span><h2>村 → 県庁 → 港 → 満州</h2><p>各村を出発して県庁へ向かい、各地の開拓団員と合流して<b>敦賀港</b>から満州へ渡りました。義勇軍の少年たちは、茨城県の<b>内原訓練所</b>で約3か月の訓練を受けてから渡満しました。</p><div class="tl"><span><b>昭和7年</b> 第1回の試験移民500名（全国）、長野県30人割当</span><span><b>昭和11年</b> 2月、第4次移民が長野駅を出発し敦賀から渡満</span><span><b>昭和12年</b> 4月、第6次先遣隊が新潟港から渡満。10月、家族移民が下関から出航</span><span><b>昭和13年</b> 3月、第6次本隊が敦賀より渡満（南向村から15名）。南向村は分村特別指定村に</span><span><b>昭和13年</b> 3月、小池中隊209人が内原訓練所へ入所、9月中旬に満州の現地訓練所へ</span></div><p style="font-size:13px;color:var(--muted)">線は概略。満州側の上陸港は本の地図の「渡満コース」の矢印を参考にしています。</p><div class="src">中川村歴史民俗資料館 特別展冊子（本文・南向村／片桐村の年表）、『鍬を握る』15ページの地図</div>`},
+{key:'spread',label:'満州のどこへ',center:[127.5,45.0],zoom:5.2,html:()=>`<span class="kicker">04 満州のどこへ</span><h2>県関係の開拓団は67。多くはソ連国境に近い北東部へ</h2><p>円の大きさは1945年8月9日時点の在籍者数。円にふれると団ごとの数字が出ます。</p><div class="figs"><div class="fig"><span>67団の在籍者（合計）</span><b>${fmt(TOT.z)}人</b></div><div class="fig" style="border-top-color:${RED}"><span>うち死亡（合計）</span><b class="red">${fmt(TOT.s)}人</b></div></div><b style="font-size:14px">死亡が多かった開拓団</b><div class="rows">${topDeaths.map(k=>`<div class="row"><span>${k.n}. ${k.name}</span><div class="bar" style="width:${k.zaiseki/1610*100}%"><i style="width:${k.shibo/k.zaiseki*100}%;background:${RED}"></i><i style="width:${k.kikan/k.zaiseki*100}%;background:#5E87A3"></i></div><span class="num">${fmt(k.shibo)}</span></div>`).join('')}</div><div class="legend"><span><i style="background:${RED}"></i>死亡</span><span><i style="background:#5E87A3"></i>帰還</span><span>棒の長さ＝在籍者</span></div><p style="font-size:13px;color:var(--muted)">合計はこの表の67団を足した値。未帰還・不明者がいるため、死亡と帰還の和は在籍者数になりません。位置は本の地図から読み取った概略です。</p><div class="src">『鍬を握る』14〜15ページ（『長野県満州開拓史』を基にした小林信介・金沢大教授の集計などから作成。満蒙開拓平和記念館や県立歴史館の資料を基に作成した地図）</div>`},
+{key:'soviet',label:'1945.8.9',center:[126,47],zoom:3.6,html:()=>`<span class="kicker">05 1945年8月9日</span><h2>ソ連軍、<span class="red">174万人</span>・戦車5千両で満州へ</h2><p>8月8日、ソ連は日ソ中立条約を破棄して宣戦布告し、9日未明に満州へ侵攻しました。</p><p>関東軍の主力はすでに南へ移動し、満州の4分の3は「放棄地」として見捨てられていました。開拓団への避難誘導は行われず、7月の「根こそぎ動員」で男性は召集され、残っていたのは高齢者と女性、子どもでした。</p><p style="font-size:13px;color:var(--muted)">赤い矢印は侵攻の方向を示す概略です。</p><div class="src">中川村歴史民俗資料館 特別展冊子「ソ連侵攻」</div>`},
+{key:'flight',label:'逃避行',center:[126.5,44.5],zoom:5.0,html:()=>`<span class="kicker">06 逃避行</span><h2>満州の日本人の死者は約<span class="red">24万5千人</span>、うち開拓団は約8万人</h2><p>ソ連軍や日本人に恨みを持つ人たちの襲撃を受け、集団自決も相次ぎました。たどり着いた収容所でも寒さと栄養失調、感染症で多くの人が亡くなりました。この逃避行の中から、残留孤児・残留婦人の問題が生まれました。</p><p>地図の赤い円は、長野県関係の開拓団ごとの<b>死亡者数</b>です。</p><div class="src">中川村 特別展冊子「ソ連侵攻」、厚生省『引揚げと援護三十年の歩み』（藤沼敏子「年表 中国帰国者問題の歴史と援護政策の展開」による引用）、『鍬を握る』11・14ページ</div>`},
+{key:'siberia',label:'抑留',center:[105,48],zoom:2.2,html:()=>`<span class="kicker">07 シベリア・モンゴル抑留</span><h2>約<span class="red">57万5千人</span>が抑留され、約5万5千人が亡くなった</h2><div class="figs"><div class="fig"><span>抑留された者</span><b>約575,000人</b><span>うちモンゴル約14,000人</span></div><div class="fig"><span>帰還した者</span><b>約473,000人</b></div><div class="fig" style="border-top-color:${RED}"><span>死亡と認められる者</span><b class="red">約55,000人</b><span>うちモンゴル約2,000人</span></div><div class="fig" style="border-top-color:${GREEN}"><span>身元が特定された長野県出身の死亡者</span><b>1,207人</b><span>シベリア地域。ほかモンゴル地域42人</span></div></div><p style="font-size:13px;color:var(--muted)">点は、厚生労働省の資料に収容所・埋葬地として出てくる主な地域。地域ごとの人数は次の版で調べます。</p><div class="src">厚生労働省「シベリア抑留中死亡者に関する資料の調査について」、「都道府県別特定者数」（シベリア地域・モンゴル地域、令和8年8月末現在）</div>`},
+{key:'return',label:'引揚げ',center:[128,38],zoom:4.0,html:()=>`<span class="kicker">08 引揚げ</span><h2>葫蘆島から約<span class="red">105万人</span>が日本へ</h2><p>日本への引揚げが始まったのは昭和21年5月。葫蘆島からの第1船は長崎県の<b>佐世保港</b>へ向かいました。1948年までの3年間で、葫蘆島から送り返された日本人は105万1047人にのぼります。</p><p>博多港は1945年11月に引揚港に指定され、約1年半で約139万人が上陸しました。シベリア抑留者は<b>ナホトカ</b>から京都府の<b>舞鶴港</b>へ帰りました。</p><p>帰国後も生活の当てはなく、針ヶ平や三林（松川町）をはじめ全国へ再び入植しました。</p><div class="src">中川村 特別展冊子、文匯報（2016年5月6日）、福岡市博物館、平和祈念展示資料館「語り部プロフィール」</div>`},
+{key:'zanryu',label:'残留と帰国',center:[132,40],zoom:3.4,html:()=>`<span class="kicker">09 残された人々</span><h2>1972年の国交正常化のあと、<span class="red">6,732人</span>が永住帰国</h2><div class="figs"><div class="fig"><span>中国残留孤児</span><b>2,557人</b></div><div class="fig"><span>中国残留婦人等</span><b>4,175人</b></div><div class="fig"><span>家族を含む総数</span><b>20,919人</b></div><div class="fig"><span>認定された孤児</span><b>2,818人</b><span>うち身元判明 1,284人</span></div></div><p>1959年の「未帰還者に関する特別措置法」で、1万3千人以上が死亡宣告を受け戸籍を抹消されました。帰国の道が本格的に開いたのは1972年の日中国交正常化以降です。</p><div class="src">厚生労働省「中国残留邦人等への支援 公表資料等」（2026年10月31日現在）、張龍龍「帰国援護政策と中国残留孤児の永住帰国過程」</div>`},
+{key:'sources',label:'出典',center:[128,42],zoom:2.4,html:()=>`<span class="kicker">出典</span><h2>このページの数字の出どころ</h2><div class="rows" style="font-size:13px;gap:8px"><span>・中川村歴史民俗資料館『平成27年度特別展　満蒙開拓と中川村』冊子（2015年10月）</span><span>・信濃毎日新聞社編集局 編『鍬を握る　満蒙開拓からの問い』11・14・15ページ（67団の表は『長野県満州開拓史』を基にした小林信介・金沢大教授の集計などから作成）</span><span>・厚生労働省：シベリア抑留中死亡者の資料、都道府県別特定者数、中国残留邦人等の公表資料</span><span>・厚生省『引揚げと援護三十年の歩み』（藤沼敏子論文による引用）</span><span>・文匯報（2016年5月6日）、福岡市博物館、平和祈念展示資料館</span><span>・張龍龍（早稲田大学大学院文学研究科紀要）</span></div><p style="font-size:13px;color:var(--muted)">地図の国境・海岸線は現在のもの。満州の範囲、開拓団の位置、移動の線は概略です。</p>`}
+];
+
+const panel=document.getElementById('panel'),dots=document.getElementById('dots'),prev=document.getElementById('prev'),next=document.getElementById('next'),maplabel=document.getElementById('maplabel');
+dots.innerHTML=STEPS.map((s,i)=>`<button type="button" data-i="${i}">${s.label}</button>`).join('');
+let cur=0, chart=null;
+
+function L(coords,name){return {coords:coords,name:name||''}}
+function lines(id,data,color,width,curv,effect){return {id:id,type:'lines',coordinateSystem:'geo',zlevel:2,effect:{show:!!effect,period:effect||4,symbol:'arrow',symbolSize:Math.max(6,width*3),trailLength:0.15,color:color},lineStyle:{color:color,width:width,opacity:0.85,curveness:curv},data:data}}
+function pts(id,data,color,size,label,z){return {id:id,type:'scatter',coordinateSystem:'geo',zlevel:z||3,symbolSize:size,itemStyle:{color:color,borderColor:'#fff',borderWidth:0.6},label:{show:!!label,formatter:'{b}',position:'right',color:'#fff',fontSize:12,textBorderColor:'rgba(8,54,86,.9)',textBorderWidth:2},data:data}}
+
+function seriesFor(key){
+ const on=k=>k.includes(key);
+ const S=[];
+ S.push({id:'manchu',type:'custom',coordinateSystem:'geo',zlevel:1,silent:true,renderItem:function(params,api){return {type:'polygon',shape:{points:MANCHU.map(p=>api.coord(p))},style:{fill:'rgba(154,107,63,0.62)',stroke:'#E7D3B5',lineWidth:1}}},data:[[0,0]]});
+ S.push(pts('cities',[{name:'ハルビン',value:P.harbin},{name:'新京（長春）',value:P.shinkyo},{name:'奉天',value:P.hoten},{name:'佳木斯',value:P.jamusu},{name:'牡丹江',value:P.botanko}],'#fff',5,on(['spread','soviet','flight','route']),4));
+ S.push(pts('nakagawa',on(['start','nakagawa','nagano','route'])?[{name:'中川村（旧南向村・片桐村）',value:P.nakagawa}]:[],GOLD,14,true,5));
+ // origins aggregated
+ const og={};K.forEach(k=>{const key2=k.olon+','+k.olat;og[key2]=og[key2]||{v:0,lon:k.olon,lat:k.olat};og[key2].v+=k.zaiseki});
+ S.push(pts('origins',on(['nagano'])?Object.values(og).map(o=>({name:'送出 '+fmt(o.v)+'人',value:[o.lon,o.lat,o.v]})):[],GREEN,function(v){return Math.max(6,Math.sqrt(v[2])/2.2)},false,4));
+ S.push(lines('route1',on(['route'])?[L([P.nakagawa,P.nagano],'県庁へ'),L([P.nagano,P.tsuruga],'敦賀港へ'),L([P.nagano,P.niigata],'新潟港へ'),L([P.tsuruga,P.rajin]),L([P.niigata,P.seishin]),L([P.shimonoseki,P.dairen]),L([P.rajin,P.botanko]),L([P.botanko,P.jamusu])]:[],GOLD,2,0.2,5));
+ S.push(lines('route2',on(['route'])?[L([P.nagano,P.uchihara],'内原訓練所'),L([P.uchihara,P.niigata])]:[],'#9BD3A8',1.6,0.3,6));
+ S.push(pts('ports',on(['route'])?[{name:'県庁（長野）',value:P.nagano},{name:'敦賀港',value:P.tsuruga},{name:'新潟港',value:P.niigata},{name:'下関',value:P.shimonoseki},{name:'内原訓練所',value:P.uchihara},{name:'朝鮮北部の港',value:P.rajin},{name:'大連',value:P.dairen}]:[],'#fff',6,true,4));
+ S.push(lines('spreadL',on(['spread'])?K.map(k=>L([[k.olon,k.olat],[k.lon,k.lat]])):[],'rgba(242,193,78,0.35)',0.7,0.25,0));
+ S.push({id:'kaitaku',type:'scatter',coordinateSystem:'geo',zlevel:3,data:on(['spread','soviet'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.zaiseki],k:k})):[],symbolSize:function(v){return Math.max(5,Math.sqrt(v[2])*0.75)},itemStyle:{color:'rgba(247,245,239,0.9)',borderColor:'#5b3f22',borderWidth:1}});
+ S.push({id:'deaths',type:'scatter',coordinateSystem:'geo',zlevel:3,data:on(['flight'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.shibo],k:k})):[],symbolSize:function(v){return Math.max(4,Math.sqrt(v[2])*0.85)},itemStyle:{color:'rgba(192,38,27,0.75)',borderColor:'#fff',borderWidth:0.5}});
+ S.push(lines('sovietL',on(['soviet'])?[L([[116.5,49.8],[122.3,46.2]],'西から'),L([[127.6,50.6],[127.0,47.6]],'北から'),L([[135.0,48.5],[130.6,46.9]],'北東から'),L([[132.4,44.3],[129.9,44.6]],'東から'),L([[131.9,43.1],[130.0,43.0]],'東から')]:[],RED,4,0.1,3));
+ S.push(lines('flightL',on(['flight'])?[L([[131.2,46.9],P.harbin]),L([[132.5,45.6],P.botanko]),L([P.botanko,P.harbin]),L([P.harbin,P.shinkyo]),L([P.shinkyo,P.hoten]),L([[124.3,48.6],P.harbin])]:[],'#F0E2C8',1.6,0.15,6));
+ S.push(pts('camps',on(['siberia'])?CAMPS.map(c=>({name:c[0],value:[c[1],c[2]]})):[],RED,8,true,4));
+ S.push(lines('campsL',on(['siberia'])?CAMPS.map(c=>L([P.harbin,[c[1],c[2]]])):[],'rgba(240,226,200,0.8)',1.2,0.2,7));
+ S.push(lines('returnL',on(['return'])?[L([P.korotou,P.sasebo],'葫蘆島→佐世保'),L([P.korotou,P.hakata],'葫蘆島→博多'),L([P.nahotoka,P.maizuru],'ナホトカ→舞鶴'),L([P.harbin,P.korotou]),L([P.shinkyo,P.korotou])]:[],'#9BD3A8',2.4,0.25,5));
+ S.push(pts('returnP',on(['return'])?[{name:'葫蘆島',value:P.korotou},{name:'佐世保',value:P.sasebo},{name:'博多',value:P.hakata},{name:'ナホトカ',value:P.nahotoka},{name:'舞鶴',value:P.maizuru}]:[],'#fff',7,true,4));
+ S.push(lines('zanL',on(['zanryu'])?[L([P.harbin,P.nagano],'永住帰国')]:[],GOLD,3,0.3,5));
+ return S;
+}
+const LABELS={start:'東アジア（現在の国境）',nakagawa:'長野県 中川村',nagano:'長野県：開拓団を送り出した郡・地域',route:'渡満の道（概略）',spread:'県関係の開拓団67（位置は概略）',soviet:'1945年8月9日 ソ連侵攻（概略）',flight:'逃避行と開拓団ごとの死亡者',siberia:'シベリア・モンゴル抑留の主な地域',return:'引揚げの港',zanryu:'中国から日本へ',sources:'東アジア'};
+
+function render(){
+ const s=STEPS[cur];
+ panel.innerHTML=s.html(); panel.scrollTop=0;
+ maplabel.textContent=LABELS[s.key]||'';
+ prev.disabled=cur===0; next.disabled=cur===STEPS.length-1;
+ next.textContent=cur===STEPS.length-1?'おわり':'次へ';
+ dots.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur?'true':'false'); if(i===cur) b.scrollIntoView({block:'nearest',inline:'nearest'})});
+ if(chart){chart.setOption({geo:{center:s.center,zoom:s.zoom},series:seriesFor(s.key)});}
+}
+function go(i){cur=Math.max(0,Math.min(STEPS.length-1,i));render()}
+prev.addEventListener('click',()=>go(cur-1));
+next.addEventListener('click',()=>go(cur+1));
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+const el=document.getElementById('map');
+if(typeof echarts==='undefined'){const d=document.createElement('div');d.className='err';d.textContent='地図ライブラリを読み込めませんでした。通信環境を確認してください。物語パネルは読めます。';el.appendChild(d)}
+else{
+ chart=echarts.init(el,null,{renderer:'canvas'});
+ chart.setOption({
+  backgroundColor:'transparent',
+  tooltip:{trigger:'item',confine:true,backgroundColor:'rgba(247,245,239,.97)',borderColor:'#9A6B3F',textStyle:{color:'#16191a',fontSize:13},formatter:function(p){const k=p.data&&p.data.k;if(k)return '<b>'+k.n+'. '+k.name+'</b><br>在籍 '+fmt(k.zaiseki)+'人<br><span style="color:#C0261B">死亡 '+fmt(k.shibo)+'人</span><br>帰還 '+fmt(k.kikan)+'人<br>送り出し：'+k.okuri;return p.name||''}},
+  geo:{map:'world',roam:true,center:STEPS[0].center,zoom:STEPS[0].zoom,scaleLimit:{min:1,max:80},silent:true,
+   itemStyle:{areaColor:'#CDBF9F',borderColor:'rgba(255,255,255,.45)',borderWidth:0.5},
+   regions:[{name:'Japan',itemStyle:{areaColor:GREEN}},{name:'China',itemStyle:{areaColor:'#D8C7A3'}},{name:'Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Dem. Rep. Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Mongolia',itemStyle:{areaColor:'#BDB294'}},{name:'Russia',itemStyle:{areaColor:'#B7AE98'}},{name:'Taiwan',itemStyle:{areaColor:'#C9B48C'}}]},
+  series:seriesFor(STEPS[0].key)
+ });
+ new ResizeObserver(()=>chart.resize()).observe(el);
+}
+render();
+}
+</script>
+</body>
+</html>
