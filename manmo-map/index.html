@@ -14,11 +14,11 @@
    LAYOUT: 左に物語パネル、右に地図。下に章の目盛りと前後ボタン。狭い画面ではパネルが下 */
 :root{--sea:#0B4870;--sea2:#083656;--jp:#3F7D58;--mc:#9A6B3F;--red:#C0261B;--ink:#16191a;--paper:#F7F5EF;--muted:#4b5552}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%}
+html,body{margin:0;height:100%;overflow:hidden}
 body{font:16px/1.65 "Noto Sans JP",sans-serif;color:var(--ink);background:var(--sea2);overflow:hidden}
-.app{display:grid;grid-template-columns:minmax(320px,420px) 1fr;grid-template-rows:1fr auto;height:100dvh}
-#map{grid-column:2;grid-row:1;position:relative;background:radial-gradient(ellipse at 60% 40%,#0F5A8A 0%,var(--sea) 45%,var(--sea2) 100%)}
-.panel{grid-column:1;grid-row:1 / span 2;background:var(--paper);overflow-y:auto;padding:28px 26px 24px;display:flex;flex-direction:column;gap:14px;border-right:1px solid #d9d3c4}
+.app{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:100vh;height:100dvh;width:100%;overflow:hidden}
+#map{grid-column:2;grid-row:1;position:relative;overflow:hidden;min-height:0;background:radial-gradient(ellipse at 60% 40%,#0F5A8A 0%,var(--sea) 45%,var(--sea2) 100%)}
+.panel{grid-column:1;grid-row:1 / span 2;min-height:0;background:var(--paper);overflow-y:auto;padding:28px 26px 24px;display:flex;flex-direction:column;gap:14px;border-right:1px solid #d9d3c4}
 .kicker{font-size:13px;color:var(--jp);font-weight:700}
 h1{font-family:"Noto Serif JP",serif;font-weight:900;font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0;text-wrap:balance}
 h2{font-family:"Noto Serif JP",serif;font-weight:900;font-size:22px;line-height:1.3;margin:4px 0 0}
@@ -39,7 +39,7 @@ p{margin:0}
 .src{font-size:12px;color:var(--muted);border-top:1px solid #d9d3c4;padding-top:8px;margin-top:auto}
 .tl{font-size:13px;display:flex;flex-direction:column;gap:4px;border-left:2px solid var(--jp);padding-left:10px}
 .tl b{color:var(--jp)}
-.nav{grid-column:2;grid-row:2;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(8,54,86,.92);color:#fff}
+.nav{grid-column:2;grid-row:2;display:flex;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(8,54,86,.92);color:#fff}
 .nav button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer;border-radius:4px}
 .nav button.primary{background:#F7F5EF;color:var(--sea2);border-color:#F7F5EF;font-weight:700}
 .nav button:disabled{opacity:.35;cursor:default}
@@ -47,14 +47,25 @@ p{margin:0}
 .dots{display:flex;gap:4px;flex:1;overflow-x:auto;padding:4px 0}
 .dots button{flex:none;min-height:36px;padding:0 10px;font-size:12px;border:0;border-radius:18px;background:rgba(255,255,255,.12);color:#dfe8ee}
 .dots button[aria-current=true]{background:#F7F5EF;color:var(--sea2);font-weight:700}
-.maplabel{position:absolute;left:14px;top:12px;color:#eaf2f6;font-size:12px;background:rgba(8,54,86,.6);padding:4px 8px;border-radius:3px;pointer-events:none}
+.mapbox{position:absolute;inset:0}
+.maplabel{position:absolute;z-index:2;left:14px;top:12px;color:#eaf2f6;font-size:12px;background:rgba(8,54,86,.6);padding:4px 8px;border-radius:3px;pointer-events:none}
 .err{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:24px;text-align:center}
 @media(max-width:760px){
- body{overflow:auto}
- .app{grid-template-columns:1fr;grid-template-rows:52vh auto auto;height:auto}
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:44% minmax(0,1fr) auto}
  #map{grid-column:1;grid-row:1}
- .nav{grid-column:1;grid-row:2;position:sticky;top:0;z-index:2}
- .panel{grid-column:1;grid-row:3;border-right:0}
+ .panel{grid-column:1;grid-row:2;border-right:0;border-top:1px solid #d9d3c4;padding:16px 16px 20px;gap:12px}
+ .nav{grid-column:1;grid-row:3;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px}
+ .nav button{padding:0 12px}
+ h1{font-size:24px} h2{font-size:19px}
+ .fig b{font-size:20px}
+ .row{grid-template-columns:7em minmax(0,1fr) 3.6em}
+ .maplabel{font-size:11px;left:8px;top:8px}
+}
+@media(max-width:760px) and (orientation:landscape){
+ .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ #map{grid-column:2;grid-row:1}
+ .panel{grid-column:1;grid-row:1 / span 2;border-top:0}
+ .nav{grid-column:2;grid-row:2}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -62,7 +73,7 @@ p{margin:0}
 <body>
 <div class="app">
 <section class="panel" id="panel" aria-live="polite"></section>
-<div id="map" role="img" aria-label="東アジアの地図。中川村から満州への移住、ソ連侵攻、抑留、引揚げの流れを示す"><span class="maplabel" id="maplabel">地図</span></div>
+<div id="map" role="img" aria-label="東アジアの地図。中川村から満州への移住、ソ連侵攻、抑留、引揚げの流れを示す"><div class="mapbox" id="mapbox"></div><span class="maplabel" id="maplabel">地図</span></div>
 <nav class="nav" aria-label="章の移動">
 <button id="prev" type="button">前へ</button>
 <div class="dots" id="dots"></div>
@@ -108,20 +119,20 @@ let cur=0, chart=null;
 
 function L(coords,name){return {coords:coords,name:name||''}}
 function lines(id,data,color,width,curv,effect){return {id:id,type:'lines',coordinateSystem:'geo',zlevel:2,effect:{show:!!effect,period:effect||4,symbol:'arrow',symbolSize:Math.max(6,width*3),trailLength:0.15,color:color},lineStyle:{color:color,width:width,opacity:0.85,curveness:curv},data:data}}
-function pts(id,data,color,size,label,z){return {id:id,type:'scatter',coordinateSystem:'geo',zlevel:z||3,symbolSize:size,itemStyle:{color:color,borderColor:'#fff',borderWidth:0.6},label:{show:!!label,formatter:'{b}',position:'right',color:'#fff',fontSize:12,textBorderColor:'rgba(8,54,86,.9)',textBorderWidth:2},data:data}}
+function pts(id,data,color,size,label,z){return {id:id,type:'scatter',coordinateSystem:'geo',zlevel:z||3,symbolSize:size,itemStyle:{color:color,borderColor:'#fff',borderWidth:0.6},label:{show:!!label,formatter:'{b}',position:'right',color:'#fff',fontSize:(window.innerWidth<600?10:12),textBorderColor:'rgba(8,54,86,.9)',textBorderWidth:2},data:data}}
 
 function seriesFor(key){
  const on=k=>k.includes(key);
  const S=[];
  S.push({id:'manchu',type:'custom',coordinateSystem:'geo',zlevel:1,silent:true,renderItem:function(params,api){return {type:'polygon',shape:{points:MANCHU.map(p=>api.coord(p))},style:{fill:'rgba(154,107,63,0.62)',stroke:'#E7D3B5',lineWidth:1}}},data:[[0,0]]});
  S.push(pts('cities',[{name:'ハルビン',value:P.harbin},{name:'新京（長春）',value:P.shinkyo},{name:'奉天',value:P.hoten},{name:'佳木斯',value:P.jamusu},{name:'牡丹江',value:P.botanko}],'#fff',5,on(['spread','soviet','flight','route']),4));
- S.push(pts('nakagawa',on(['start','nakagawa','nagano','route'])?[{name:'中川村（旧南向村・片桐村）',value:P.nakagawa}]:[],GOLD,14,true,5));
+ S.push(pts('nakagawa',on(['start','nakagawa','nagano','route'])?[{name:'中川村（旧南向村・片桐村）',value:P.nakagawa,label:{position:'bottom'}}]:[],GOLD,14,true,5));
  // origins aggregated
  const og={};K.forEach(k=>{const key2=k.olon+','+k.olat;og[key2]=og[key2]||{v:0,lon:k.olon,lat:k.olat};og[key2].v+=k.zaiseki});
  S.push(pts('origins',on(['nagano'])?Object.values(og).map(o=>({name:'送出 '+fmt(o.v)+'人',value:[o.lon,o.lat,o.v]})):[],GREEN,function(v){return Math.max(6,Math.sqrt(v[2])/2.2)},false,4));
  S.push(lines('route1',on(['route'])?[L([P.nakagawa,P.nagano],'県庁へ'),L([P.nagano,P.tsuruga],'敦賀港へ'),L([P.nagano,P.niigata],'新潟港へ'),L([P.tsuruga,P.rajin]),L([P.niigata,P.seishin]),L([P.shimonoseki,P.dairen]),L([P.rajin,P.botanko]),L([P.botanko,P.jamusu])]:[],GOLD,2,0.2,5));
  S.push(lines('route2',on(['route'])?[L([P.nagano,P.uchihara],'内原訓練所'),L([P.uchihara,P.niigata])]:[],'#9BD3A8',1.6,0.3,6));
- S.push(pts('ports',on(['route'])?[{name:'県庁（長野）',value:P.nagano},{name:'敦賀港',value:P.tsuruga},{name:'新潟港',value:P.niigata},{name:'下関',value:P.shimonoseki},{name:'内原訓練所',value:P.uchihara},{name:'朝鮮北部の港',value:P.rajin},{name:'大連',value:P.dairen}]:[],'#fff',6,true,4));
+ S.push(pts('ports',on(['route'])?[{name:'県庁（長野）',value:P.nagano,label:{position:'top'}},{name:'敦賀港',value:P.tsuruga,label:{position:'left'}},{name:'新潟港',value:P.niigata},{name:'下関',value:P.shimonoseki,label:{position:'bottom'}},{name:'内原訓練所',value:P.uchihara,label:{position:'bottom'}},{name:'朝鮮北部の港',value:P.rajin},{name:'大連',value:P.dairen}]:[],'#fff',6,true,4));
  S.push(lines('spreadL',on(['spread'])?K.map(k=>L([[k.olon,k.olat],[k.lon,k.lat]])):[],'rgba(242,193,78,0.35)',0.7,0.25,0));
  S.push({id:'kaitaku',type:'scatter',coordinateSystem:'geo',zlevel:3,data:on(['spread','soviet'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.zaiseki],k:k})):[],symbolSize:function(v){return Math.max(5,Math.sqrt(v[2])*0.75)},itemStyle:{color:'rgba(247,245,239,0.9)',borderColor:'#5b3f22',borderWidth:1}});
  S.push({id:'deaths',type:'scatter',coordinateSystem:'geo',zlevel:3,data:on(['flight'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.shibo],k:k})):[],symbolSize:function(v){return Math.max(4,Math.sqrt(v[2])*0.85)},itemStyle:{color:'rgba(192,38,27,0.75)',borderColor:'#fff',borderWidth:0.5}});
@@ -142,7 +153,8 @@ function render(){
  maplabel.textContent=LABELS[s.key]||'';
  prev.disabled=cur===0; next.disabled=cur===STEPS.length-1;
  next.textContent=cur===STEPS.length-1?'おわり':'次へ';
- dots.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur?'true':'false'); if(i===cur) b.scrollIntoView({block:'nearest',inline:'nearest'})});
+ dots.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur?'true':'false'); if(i===cur){const l=b.offsetLeft-dots.offsetLeft, r=l+b.offsetWidth; if(l<dots.scrollLeft||r>dots.scrollLeft+dots.clientWidth) dots.scrollLeft=Math.max(0,l-dots.clientWidth/2+b.offsetWidth/2);}});
+ window.scrollTo(0,0); document.documentElement.scrollLeft=0; document.body.scrollLeft=0;
  if(chart){chart.setOption({geo:{center:s.center,zoom:s.zoom},series:seriesFor(s.key)});}
 }
 function go(i){cur=Math.max(0,Math.min(STEPS.length-1,i));render()}
@@ -151,7 +163,7 @@ next.addEventListener('click',()=>go(cur+1));
 dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 
-const el=document.getElementById('map');
+const el=document.getElementById('mapbox');
 if(typeof echarts==='undefined'){const d=document.createElement('div');d.className='err';d.textContent='地図ライブラリを読み込めませんでした。通信環境を確認してください。物語パネルは読めます。';el.appendChild(d)}
 else{
  chart=echarts.init(el,null,{renderer:'canvas'});
@@ -163,7 +175,8 @@ else{
    regions:[{name:'Japan',itemStyle:{areaColor:GREEN}},{name:'China',itemStyle:{areaColor:'#D8C7A3'}},{name:'Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Dem. Rep. Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Mongolia',itemStyle:{areaColor:'#BDB294'}},{name:'Russia',itemStyle:{areaColor:'#B7AE98'}},{name:'Taiwan',itemStyle:{areaColor:'#C9B48C'}}]},
   series:seriesFor(STEPS[0].key)
  });
- new ResizeObserver(()=>chart.resize()).observe(el);
+ const ro=new ResizeObserver(()=>{chart.resize()}); ro.observe(el);
+ window.addEventListener('resize',()=>{chart.resize(); document.documentElement.scrollLeft=0; document.body.scrollLeft=0;});
 }
 render();
 }
