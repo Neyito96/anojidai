@@ -16,9 +16,9 @@
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden}
 body{font:16px/1.65 "Noto Sans JP",sans-serif;color:var(--ink);background:var(--sea2);overflow:hidden}
-.app{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:100vh;height:100dvh;width:100%;overflow:hidden}
+.app{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100vh;height:100dvh;width:100%;overflow:hidden}
 #map{grid-column:2;grid-row:1;position:relative;overflow:hidden;min-height:0;background:radial-gradient(ellipse at 60% 40%,#0F5A8A 0%,var(--sea) 45%,var(--sea2) 100%)}
-.panel{grid-column:1;grid-row:1 / span 2;min-height:0;background:var(--paper);overflow-y:auto;padding:28px 26px 24px;display:flex;flex-direction:column;gap:14px;border-right:1px solid #d9d3c4}
+.panel{grid-column:1;grid-row:1;min-height:0;background:var(--paper);overflow-y:auto;padding:28px 26px 24px;display:flex;flex-direction:column;gap:14px;border-right:1px solid #d9d3c4}
 .kicker{font-size:13px;color:var(--jp);font-weight:700}
 h1{font-family:"Noto Serif JP",serif;font-weight:900;font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0;text-wrap:balance}
 h2{font-family:"Noto Serif JP",serif;font-weight:900;font-size:22px;line-height:1.3;margin:4px 0 0}
@@ -39,7 +39,7 @@ p{margin:0}
 .src{font-size:12px;color:var(--muted);border-top:1px solid #d9d3c4;padding-top:8px;margin-top:auto}
 .tl{font-size:13px;display:flex;flex-direction:column;gap:4px;border-left:2px solid var(--jp);padding-left:10px}
 .tl b{color:var(--jp)}
-.nav{grid-column:2;grid-row:2;display:flex;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(8,54,86,.92);color:#fff}
+.nav{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(8,54,86,.92);color:#fff}
 .nav button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;cursor:pointer;border-radius:4px}
 .nav button.primary{background:#F7F5EF;color:var(--sea2);border-color:#F7F5EF;font-weight:700}
 .nav button:disabled{opacity:.35;cursor:default}
@@ -48,13 +48,19 @@ p{margin:0}
 .dots button{flex:none;min-height:36px;padding:0 10px;font-size:12px;border:0;border-radius:18px;background:rgba(255,255,255,.12);color:#dfe8ee}
 .dots button[aria-current=true]{background:#F7F5EF;color:var(--sea2);font-weight:700}
 .mapbox{position:absolute;inset:0}
+.legend-map{position:absolute;z-index:3;left:12px;bottom:76px;background:rgba(8,54,86,.78);color:#eaf2f6;font-size:12px;padding:6px 10px;border-radius:3px;line-height:1.7;pointer-events:none}
+.legend-map[hidden],.legend-map [hidden]{display:none}
+.legend-map i{display:inline-block;width:22px;height:0;border-top:3px solid #3A2414;vertical-align:middle;margin-right:6px}
+.legend-map i.d{border-top:2px dashed #E7D3B5}
+.legend-map i.g{width:12px;height:12px;border:2.5px solid #F2C14E;border-radius:50%}
 .maplabel{position:absolute;z-index:2;left:14px;top:12px;color:#eaf2f6;font-size:12px;background:rgba(8,54,86,.6);padding:4px 8px;border-radius:3px;pointer-events:none}
 .err{position:absolute;inset:0;display:grid;place-items:center;color:#fff;padding:24px;text-align:center}
 @media(max-width:760px){
- .app{grid-template-columns:minmax(0,1fr);grid-template-rows:44% minmax(0,1fr) auto}
+ .app{grid-template-columns:minmax(0,1fr);grid-template-rows:48% minmax(0,1fr)}
  #map{grid-column:1;grid-row:1}
  .panel{grid-column:1;grid-row:2;border-right:0;border-top:1px solid #d9d3c4;padding:16px 16px 20px;gap:12px}
- .nav{grid-column:1;grid-row:3;padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px}
+ .nav{padding:6px 8px;gap:6px}
+ .legend-map{bottom:62px;font-size:11px;left:8px}
  .nav button{padding:0 12px}
  h1{font-size:24px} h2{font-size:19px}
  .fig b{font-size:20px}
@@ -62,10 +68,9 @@ p{margin:0}
  .maplabel{font-size:11px;left:8px;top:8px}
 }
 @media(max-width:760px) and (orientation:landscape){
- .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
  #map{grid-column:2;grid-row:1}
- .panel{grid-column:1;grid-row:1 / span 2;border-top:0}
- .nav{grid-column:2;grid-row:2}
+ .panel{grid-column:1;grid-row:1;border-top:0}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -73,12 +78,14 @@ p{margin:0}
 <body>
 <div class="app">
 <section class="panel" id="panel" aria-live="polite"></section>
-<div id="map" role="img" aria-label="東アジアの地図。中川村から満州への移住、ソ連侵攻、抑留、引揚げの流れを示す"><div class="mapbox" id="mapbox"></div><span class="maplabel" id="maplabel">地図</span></div>
+<div id="map"><div class="mapbox" id="mapbox" role="img" aria-label="東アジアの地図。中川村から満州への移住、ソ連侵攻、抑留、引揚げの流れを示す"></div><span class="maplabel" id="maplabel">地図</span>
+<div class="legend-map" id="legendmap" hidden><span><i></i>満鉄線（大連—新京・安奉線など）</span><br><span><i class="d"></i>その他の主な鉄道（満州国の鉄道など）</span><span id="lg-nk"><br><i class="g"></i>中川村から人が渡った開拓団</span></div>
 <nav class="nav" aria-label="章の移動">
 <button id="prev" type="button">前へ</button>
 <div class="dots" id="dots"></div>
 <button id="next" type="button" class="primary">次へ</button>
 </nav>
+</div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
@@ -89,6 +96,12 @@ const NK = [["第1次弥栄村長野区",6,3,3,0,0],["第2次千振郷長野区"
 const KT = [["水曲柳",6,3,2,0,1],["第6次南五道崗長野村",6,2,2,2,0],["第7次中和鎮信濃村",26,9,14,0,3],["第11次苗地伊南郷",6,5,0,0,1]];
 const P = {nakagawa:[137.94,35.63],nagano:[138.19,36.65],tsuruga:[136.07,35.65],niigata:[139.05,37.92],shimonoseki:[130.93,33.95],uchihara:[140.37,36.36],rajin:[130.30,42.24],seishin:[129.78,41.78],dairen:[121.60,38.92],harbin:[126.63,45.75],shinkyo:[125.32,43.88],hoten:[123.43,41.80],jamusu:[130.37,46.80],botanko:[129.60,44.58],korotou:[120.83,40.75],sasebo:[129.72,33.16],hakata:[130.40,33.60],nahotoka:[132.90,42.80],maizuru:[135.33,35.47]};
 const MANCHU=[[119.9,53.3],[121.5,53.3],[123.5,53.5],[125.5,52.9],[126.6,51.8],[127.5,49.8],[129.5,49.3],[131.0,47.7],[133.0,48.2],[134.7,48.3],[134.2,46.5],[133.2,45.0],[132.0,45.2],[131.0,44.8],[131.2,43.4],[130.6,42.4],[129.0,42.0],[128.0,41.5],[126.5,41.4],[125.0,40.4],[124.3,39.9],[122.2,39.4],[121.2,38.8],[121.9,40.1],[121.0,40.8],[119.8,40.0],[118.0,40.2],[117.0,40.6],[116.5,41.6],[117.5,42.5],[117.5,44.5],[116.5,45.5],[115.5,47.5],[116.0,49.5],[117.8,49.6],[119.0,50.3],[119.5,52.0]];
+const RUBY={'新京（長春）':'しんきょう','奉天':'ほうてん','佳木斯':'ジャムス','牡丹江':'ぼたんこう','大連':'だいれん','葫蘆島':'ころとう'};
+const KRUBY={1:'いやさか',2:'ちぶり',3:'みずほ',5:'はたほ',6:'こくだい',10:'すいきょくりゅう',12:'ころんばいる',13:'ごどうがん',15:'ちゅうわちん',58:'のんこう'};
+const NKCOL={1:'南向村',2:'南向村',3:'南向村',5:'南向村',6:'南向村',12:'南向村',13:'南向村・片桐村',15:'南向村・片桐村',19:'南向村（第8次老石房川路村）',10:'片桐村',48:'片桐村（第11次苗地伊南郷）'};
+const ST={dairen:[121.60,38.92],ryojun:[121.26,38.81],gabo:[122.00,39.62],daiseki:[122.50,40.64],anzan:[122.99,41.11],ryoyo:[123.17,41.27],hoten:[123.43,41.80],tetsurei:[123.84,42.29],shihei:[124.37,43.17],shinkyo:[125.32,43.88],honkei:[123.77,41.30],anto:[124.39,40.13],harbin:[126.63,45.75],manshuri:[117.43,49.60],hailar:[119.70,49.20],chichi:[123.95,47.35],botanko:[129.60,44.58],suifun:[131.15,44.40],tomon:[129.84,42.97],rinko:[130.27,45.28],jamusu:[130.37,46.80],kitsurin:[126.55,43.84],tonka:[128.23,43.37],kinshu:[121.13,41.10],sankai:[119.75,40.00],suika:[126.99,46.65],hokuan:[126.50,48.25]};
+const RAIL_M=[['dairen','gabo','daiseki','anzan','ryoyo','hoten','tetsurei','shihei','shinkyo'],['ryojun','dairen'],['hoten','honkei','anto']];
+const RAIL_O=[['shinkyo','harbin'],['manshuri','hailar','chichi','harbin'],['harbin','botanko','suifun'],['tomon','botanko','rinko','jamusu'],['shinkyo','kitsurin','tonka','tomon'],['hoten','kinshu','sankai'],['harbin','suika','hokuan']];
 const CAMPS=[["沿海地方（ウラジオストク）",131.90,43.12],["ハバロフスク地方",135.07,48.48],["アムール州",127.53,50.27],["チタ州（ザバイカル）",113.50,52.03],["イルクーツク州",104.30,52.29],["クラスノヤルスク地方",92.87,56.01],["カザフスタン",73.10,49.80],["ウズベキスタン（タシケント）",69.24,41.30],["モンゴル（ウランバートル）",106.90,47.90]];
 const fmt=n=>n.toLocaleString('ja-JP');
 const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
@@ -103,8 +116,8 @@ const STEPS=[
 {key:'start',label:'はじめに',center:[128,42],zoom:2.4,html:()=>`<span class="kicker">読書会資料｜『鍬を握る　満蒙開拓からの問い』を読む</span><h1>中川村から満州へ ― 海を渡った人々の地図</h1><p>長野県の小さな村から、どれだけの人が、どこへ渡り、どうなったのか。「次へ」を押すと、地図の上で話が進みます。</p><p>日本は<b style="color:${GREEN}">緑</b>、満州は<b style="color:${BROWN}">茶</b>、強調は<span class="red">赤</span>で示します。</p><div class="src">ファーストドラフト。数字は出典を確認できたものだけを載せています。</div>`},
 {key:'nakagawa',label:'中川村',center:[138.2,36.0],zoom:30,html:()=>`<span class="kicker">01 中川村（旧南向村・旧片桐村）</span><h2>村から渡満した393名のうち、<span class="red">186名</span>が亡くなった</h2><p>旧南向村は昭和13年に「満州分村特別指定村」となり、南五道崗長野村に「南向屯」をつくるため182人（27戸）を送り出しました。</p><div class="figs"><div class="fig"><span>南向村 農業移民</span><b>270人</b><span>死亡 <span class="red">156</span>・帰還 70</span></div><div class="fig"><span>片桐村 農業移民</span><b>44人</b><span>死亡 <span class="red">18</span>・帰還 19</span></div><div class="fig"><span>南向村 青少年義勇軍</span><b>32人</b><span>死亡 9・帰還 20</span></div><div class="fig"><span>片桐村 青少年義勇軍</span><b>11人</b><span>死亡 3・帰還 6</span></div></div><b style="font-size:14px">南向村の開拓団別（人数）</b><div class="rows">${nkRows(NK)}</div>${LEG}<b style="font-size:14px">片桐村の開拓団別</b><div class="rows">${nkRows(KT)}</div><div class="src">中川村歴史民俗資料館『平成27年度特別展　満蒙開拓と中川村』（表・本文）。表の合計と本文の数字（片桐村44人／43名、死亡193人／186名）には差があります。</div>`},
 {key:'nagano',label:'長野県',center:[138.1,36.1],zoom:22,html:()=>`<span class="kicker">02 長野県</span><h2>長野県から満州へ <span class="red">37,859人</span></h2><div class="figs"><div class="fig"><span>開拓団員</span><b>31,264人</b></div><div class="fig" style="border-top-color:${GREEN}"><span>青少年義勇軍隊員</span><b>6,595人</b></div></div><p>都道府県別で最も多くを送り出したのが長野県でした。全国では約27万人が開拓団として渡っています。地図の点は、県関係の開拓団を送り出した郡・地域です。</p><p style="font-size:13px;color:var(--muted)">37,859人は「計画したが戦況の変化などで送出しなかった数を含む」。他の都道府県の人数は次の版で調べて加えます。</p><div class="src">『鍬を握る　満蒙開拓からの問い』11・15ページ（「満州開拓史」を基に作成）</div>`},
-{key:'route',label:'渡満の道',center:[134,39],zoom:4.2,html:()=>`<span class="kicker">03 海を渡る</span><h2>村 → 県庁 → 港 → 満州</h2><p>各村を出発して県庁へ向かい、各地の開拓団員と合流して<b>敦賀港</b>から満州へ渡りました。義勇軍の少年たちは、茨城県の<b>内原訓練所</b>で約3か月の訓練を受けてから渡満しました。</p><div class="tl"><span><b>昭和7年</b> 第1回の試験移民500名（全国）、長野県30人割当</span><span><b>昭和11年</b> 2月、第4次移民が長野駅を出発し敦賀から渡満</span><span><b>昭和12年</b> 4月、第6次先遣隊が新潟港から渡満。10月、家族移民が下関から出航</span><span><b>昭和13年</b> 3月、第6次本隊が敦賀より渡満（南向村から15名）。南向村は分村特別指定村に</span><span><b>昭和13年</b> 3月、小池中隊209人が内原訓練所へ入所、9月中旬に満州の現地訓練所へ</span></div><p style="font-size:13px;color:var(--muted)">線は概略。満州側の上陸港は本の地図の「渡満コース」の矢印を参考にしています。</p><div class="src">中川村歴史民俗資料館 特別展冊子（本文・南向村／片桐村の年表）、『鍬を握る』15ページの地図</div>`},
-{key:'spread',label:'満州のどこへ',center:[127.5,45.0],zoom:5.2,html:()=>`<span class="kicker">04 満州のどこへ</span><h2>県関係の開拓団は67。多くはソ連国境に近い北東部へ</h2><p>円の大きさは1945年8月9日時点の在籍者数。円にふれると団ごとの数字が出ます。</p><div class="figs"><div class="fig"><span>67団の在籍者（合計）</span><b>${fmt(TOT.z)}人</b></div><div class="fig" style="border-top-color:${RED}"><span>うち死亡（合計）</span><b class="red">${fmt(TOT.s)}人</b></div></div><b style="font-size:14px">死亡が多かった開拓団</b><div class="rows">${topDeaths.map(k=>`<div class="row"><span>${k.n}. ${k.name}</span><div class="bar" style="width:${k.zaiseki/1610*100}%"><i style="width:${k.shibo/k.zaiseki*100}%;background:${RED}"></i><i style="width:${k.kikan/k.zaiseki*100}%;background:#5E87A3"></i></div><span class="num">${fmt(k.shibo)}</span></div>`).join('')}</div><div class="legend"><span><i style="background:${RED}"></i>死亡</span><span><i style="background:#5E87A3"></i>帰還</span><span>棒の長さ＝在籍者</span></div><p style="font-size:13px;color:var(--muted)">合計はこの表の67団を足した値。未帰還・不明者がいるため、死亡と帰還の和は在籍者数になりません。位置は本の地図から読み取った概略です。</p><div class="src">『鍬を握る』14〜15ページ（『長野県満州開拓史』を基にした小林信介・金沢大教授の集計などから作成。満蒙開拓平和記念館や県立歴史館の資料を基に作成した地図）</div>`},
+{key:'route',label:'渡満の道',center:[134,39],zoom:4.2,html:()=>`<span class="kicker">03 海を渡る</span><h2>村 → 県庁 → 港 → 満州</h2><p>各村を出発して県庁へ向かい、各地の開拓団員と合流して<b>敦賀港</b>から満州へ渡りました。義勇軍の少年たちは、茨城県の<b>内原訓練所</b>で約3か月の訓練を受けてから渡満しました。</p><div class="tl"><span><b>昭和7年</b> 第1回の試験移民500名（全国）、長野県30人割当</span><span><b>昭和11年</b> 2月、第4次移民が長野駅を出発し敦賀から渡満</span><span><b>昭和12年</b> 4月、第6次先遣隊が新潟港から渡満。10月、家族移民が下関から出航</span><span><b>昭和13年</b> 3月、第6次本隊が敦賀より渡満（南向村から15名）。南向村は分村特別指定村に</span><span><b>昭和13年</b> 3月、小池中隊209人が内原訓練所へ入所、9月中旬に満州の現地訓練所へ</span></div><p><b>満鉄（南満州鉄道株式会社）</b>は、日露戦争後のポーツマス条約で得た長春—旅順の鉄道を経営するため、1906年に設立された半官半民の国策会社です。鉄道のほか炭鉱や港、沿線の都市も手がけ、のちに満州国の鉄道の経営も受託しました。地図の焦げ茶の線が満鉄線、点線はその他の主な鉄道です。</p><p style="font-size:13px;color:var(--muted)">線は概略。満州側の上陸港は本の地図の「渡満コース」の矢印を参考にしています。鉄道は主な区間を駅どうしの直線で結んだ概略です。</p><div class="src">中川村歴史民俗資料館 特別展冊子（本文・南向村／片桐村の年表）、『鍬を握る』15ページの地図、国立公文書館「満州ノ経営ニ付報告ノ件」解説、山口県文書館 史料解説、社史「南満洲鉄道の歴史」</div>`},
+{key:'spread',label:'満州のどこへ',center:[127.5,45.0],zoom:5.2,html:()=>`<span class="kicker">04 満州のどこへ</span><h2>県関係の開拓団は67。多くはソ連国境に近い北東部へ</h2><p>円の大きさは1945年8月9日時点の在籍者数。円にふれると団ごとの数字が出ます。<b style="color:#8a6a1e">金色の輪</b>は、中川村（南向村・片桐村）から人が渡った開拓団です（団の名前の一致から対応づけ）。</p><div class="figs"><div class="fig"><span>67団の在籍者（合計）</span><b>${fmt(TOT.z)}人</b></div><div class="fig" style="border-top-color:${RED}"><span>うち死亡（合計）</span><b class="red">${fmt(TOT.s)}人</b></div></div><b style="font-size:14px">死亡が多かった開拓団</b><div class="rows">${topDeaths.map(k=>`<div class="row"><span>${k.n}. ${k.name}</span><div class="bar" style="width:${k.zaiseki/1610*100}%"><i style="width:${k.shibo/k.zaiseki*100}%;background:${RED}"></i><i style="width:${k.kikan/k.zaiseki*100}%;background:#5E87A3"></i></div><span class="num">${fmt(k.shibo)}</span></div>`).join('')}</div><div class="legend"><span><i style="background:${RED}"></i>死亡</span><span><i style="background:#5E87A3"></i>帰還</span><span>棒の長さ＝在籍者</span></div><p style="font-size:13px;color:var(--muted)">合計はこの表の67団を足した値。未帰還・不明者がいるため、死亡と帰還の和は在籍者数になりません。位置は本の地図から読み取った概略です。</p><div class="src">『鍬を握る』14〜15ページ（『長野県満州開拓史』を基にした小林信介・金沢大教授の集計などから作成。満蒙開拓平和記念館や県立歴史館の資料を基に作成した地図）</div>`},
 {key:'soviet',label:'1945.8.9',center:[126,47],zoom:3.6,html:()=>`<span class="kicker">05 1945年8月9日</span><h2>ソ連軍、<span class="red">174万人</span>・戦車5千両で満州へ</h2><p>8月8日、ソ連は日ソ中立条約を破棄して宣戦布告し、9日未明に満州へ侵攻しました。</p><p>関東軍の主力はすでに南へ移動し、満州の4分の3は「放棄地」として見捨てられていました。開拓団への避難誘導は行われず、7月の「根こそぎ動員」で男性は召集され、残っていたのは高齢者と女性、子どもでした。</p><p style="font-size:13px;color:var(--muted)">赤い矢印は侵攻の方向を示す概略です。</p><div class="src">中川村歴史民俗資料館 特別展冊子「ソ連侵攻」</div>`},
 {key:'flight',label:'逃避行',center:[126.5,44.5],zoom:5.0,html:()=>`<span class="kicker">06 逃避行</span><h2>満州の日本人の死者は約<span class="red">24万5千人</span>、うち開拓団は約8万人</h2><p>ソ連軍や日本人に恨みを持つ人たちの襲撃を受け、集団自決も相次ぎました。たどり着いた収容所でも寒さと栄養失調、感染症で多くの人が亡くなりました。この逃避行の中から、残留孤児・残留婦人の問題が生まれました。</p><p>地図の赤い円は、長野県関係の開拓団ごとの<b>死亡者数</b>です。</p><div class="src">中川村 特別展冊子「ソ連侵攻」、厚生省『引揚げと援護三十年の歩み』（藤沼敏子「年表 中国帰国者問題の歴史と援護政策の展開」による引用）、『鍬を握る』11・14ページ</div>`},
 {key:'siberia',label:'抑留',center:[105,48],zoom:2.2,html:()=>`<span class="kicker">07 シベリア・モンゴル抑留</span><h2>約<span class="red">57万5千人</span>が抑留され、約5万5千人が亡くなった</h2><div class="figs"><div class="fig"><span>抑留された者</span><b>約575,000人</b><span>うちモンゴル約14,000人</span></div><div class="fig"><span>帰還した者</span><b>約473,000人</b></div><div class="fig" style="border-top-color:${RED}"><span>死亡と認められる者</span><b class="red">約55,000人</b><span>うちモンゴル約2,000人</span></div><div class="fig" style="border-top-color:${GREEN}"><span>身元が特定された長野県出身の死亡者</span><b>1,207人</b><span>シベリア地域。ほかモンゴル地域42人</span></div></div><p style="font-size:13px;color:var(--muted)">点は、厚生労働省の資料に収容所・埋葬地として出てくる主な地域。地域ごとの人数は次の版で調べます。</p><div class="src">厚生労働省「シベリア抑留中死亡者に関する資料の調査について」、「都道府県別特定者数」（シベリア地域・モンゴル地域、令和8年8月末現在）</div>`},
@@ -119,7 +132,9 @@ let cur=0, chart=null;
 
 function L(coords,name){return {coords:coords,name:name||''}}
 function lines(id,data,color,width,curv,effect){return {id:id,type:'lines',coordinateSystem:'geo',zlevel:2,effect:{show:!!effect,period:effect||4,symbol:'arrow',symbolSize:Math.max(6,width*3),trailLength:0.15,color:color},lineStyle:{color:color,width:width,opacity:0.85,curveness:curv},data:data}}
-function pts(id,data,color,size,label,z){return {id:id,type:'scatter',coordinateSystem:'geo',zlevel:z||3,symbolSize:size,itemStyle:{color:color,borderColor:'#fff',borderWidth:0.6},label:{show:!!label,formatter:'{b}',position:'right',color:'#fff',fontSize:(window.innerWidth<600?10:12),textBorderColor:'rgba(8,54,86,.9)',textBorderWidth:2},data:data}}
+function RICH(){const f=window.innerWidth<600?10:12;return {r:{fontSize:f-3,color:'#F2E6CF',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:f},n:{fontSize:f,color:'#fff',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:f+3}}}
+function rubyFmt(p){const r=(p.data&&p.data.ruby)||RUBY[p.name];return r?'{r|'+r+'}\n{n|'+p.name+'}':'{n|'+p.name+'}'}
+function pts(id,data,color,size,label,z){return {id:id,type:'scatter',coordinateSystem:'geo',zlevel:z||3,symbolSize:size,itemStyle:{color:color,borderColor:'#fff',borderWidth:0.6},label:{show:!!label,formatter:rubyFmt,position:'right',rich:RICH()},data:data}}
 
 function seriesFor(key){
  const on=k=>k.includes(key);
@@ -133,6 +148,10 @@ function seriesFor(key){
  S.push(lines('route1',on(['route'])?[L([P.nakagawa,P.nagano],'県庁へ'),L([P.nagano,P.tsuruga],'敦賀港へ'),L([P.nagano,P.niigata],'新潟港へ'),L([P.tsuruga,P.rajin]),L([P.niigata,P.seishin]),L([P.shimonoseki,P.dairen]),L([P.rajin,P.botanko]),L([P.botanko,P.jamusu])]:[],GOLD,2,0.2,5));
  S.push(lines('route2',on(['route'])?[L([P.nagano,P.uchihara],'内原訓練所'),L([P.uchihara,P.niigata])]:[],'#9BD3A8',1.6,0.3,6));
  S.push(pts('ports',on(['route'])?[{name:'県庁（長野）',value:P.nagano,label:{position:'top'}},{name:'敦賀港',value:P.tsuruga,label:{position:'left'}},{name:'新潟港',value:P.niigata},{name:'下関',value:P.shimonoseki,label:{position:'bottom'}},{name:'内原訓練所',value:P.uchihara,label:{position:'bottom'}},{name:'朝鮮北部の港',value:P.rajin},{name:'大連',value:P.dairen}]:[],'#fff',6,true,4));
+ const railOn=on(['route','spread','soviet','flight','return']);
+ S.push({id:'railM',type:'lines',coordinateSystem:'geo',polyline:true,zlevel:1,silent:true,lineStyle:{color:'#3A2414',width:3,opacity:0.9},data:railOn?RAIL_M.map(r=>({coords:r.map(k=>ST[k])})):[]});
+ S.push({id:'railO',type:'lines',coordinateSystem:'geo',polyline:true,zlevel:1,silent:true,lineStyle:{color:'#E7D3B5',width:1.6,type:'dashed',opacity:0.85},data:railOn?RAIL_O.map(r=>({coords:r.map(k=>ST[k])})):[]});
+ S.push({id:'nkcol',type:'scatter',coordinateSystem:'geo',zlevel:4,symbolSize:function(v){return Math.max(12,Math.sqrt(v[2])*0.75+6)},itemStyle:{color:'rgba(0,0,0,0)',borderColor:'#F2C14E',borderWidth:2.5},label:{show:true,position:'right',formatter:rubyFmt,rich:RICH()},data:on(['spread'])?K.filter(k=>NKCOL[k.n]).map(k=>({name:k.name,ruby:KRUBY[k.n]||'',value:[k.lon,k.lat,k.zaiseki],k:k})):[]});
  S.push(lines('spreadL',on(['spread'])?K.map(k=>L([[k.olon,k.olat],[k.lon,k.lat]])):[],'rgba(242,193,78,0.35)',0.7,0.25,0));
  S.push({id:'kaitaku',type:'scatter',coordinateSystem:'geo',zlevel:3,data:on(['spread','soviet'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.zaiseki],k:k})):[],symbolSize:function(v){return Math.max(5,Math.sqrt(v[2])*0.75)},itemStyle:{color:'rgba(247,245,239,0.9)',borderColor:'#5b3f22',borderWidth:1}});
  S.push({id:'deaths',type:'scatter',coordinateSystem:'geo',zlevel:3,data:on(['flight'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.shibo],k:k})):[],symbolSize:function(v){return Math.max(4,Math.sqrt(v[2])*0.85)},itemStyle:{color:'rgba(192,38,27,0.75)',borderColor:'#fff',borderWidth:0.5}});
@@ -151,6 +170,7 @@ function render(){
  const s=STEPS[cur];
  panel.innerHTML=s.html(); panel.scrollTop=0;
  maplabel.textContent=LABELS[s.key]||'';
+ const lg=document.getElementById('legendmap'); lg.hidden=!['route','spread','soviet','flight','return'].includes(s.key); document.getElementById('lg-nk').hidden=s.key!=='spread';
  prev.disabled=cur===0; next.disabled=cur===STEPS.length-1;
  next.textContent=cur===STEPS.length-1?'おわり':'次へ';
  dots.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur?'true':'false'); if(i===cur){const l=b.offsetLeft-dots.offsetLeft, r=l+b.offsetWidth; if(l<dots.scrollLeft||r>dots.scrollLeft+dots.clientWidth) dots.scrollLeft=Math.max(0,l-dots.clientWidth/2+b.offsetWidth/2);}});
@@ -169,7 +189,7 @@ else{
  chart=echarts.init(el,null,{renderer:'canvas'});
  chart.setOption({
   backgroundColor:'transparent',
-  tooltip:{trigger:'item',confine:true,backgroundColor:'rgba(247,245,239,.97)',borderColor:'#9A6B3F',textStyle:{color:'#16191a',fontSize:13},formatter:function(p){const k=p.data&&p.data.k;if(k)return '<b>'+k.n+'. '+k.name+'</b><br>在籍 '+fmt(k.zaiseki)+'人<br><span style="color:#C0261B">死亡 '+fmt(k.shibo)+'人</span><br>帰還 '+fmt(k.kikan)+'人<br>送り出し：'+k.okuri;return p.name||''}},
+  tooltip:{trigger:'item',confine:true,backgroundColor:'rgba(247,245,239,.97)',borderColor:'#9A6B3F',textStyle:{color:'#16191a',fontSize:13},formatter:function(p){const k=p.data&&p.data.k;if(k)return '<b>'+k.n+'. '+k.name+'</b>'+(KRUBY[k.n]?'（'+KRUBY[k.n]+'）':'')+(NKCOL[k.n]?'<br><span style="color:#8a6a1e">中川村から：'+NKCOL[k.n]+'</span>':'')+'<br>在籍 '+fmt(k.zaiseki)+'人<br><span style="color:#C0261B">死亡 '+fmt(k.shibo)+'人</span><br>帰還 '+fmt(k.kikan)+'人<br>送り出し：'+k.okuri;return p.name||''}},
   geo:{map:'world',roam:true,center:STEPS[0].center,zoom:STEPS[0].zoom,scaleLimit:{min:1,max:80},silent:true,
    itemStyle:{areaColor:'#CDBF9F',borderColor:'rgba(255,255,255,.45)',borderWidth:0.5},
    regions:[{name:'Japan',itemStyle:{areaColor:GREEN}},{name:'China',itemStyle:{areaColor:'#D8C7A3'}},{name:'Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Dem. Rep. Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Mongolia',itemStyle:{areaColor:'#BDB294'}},{name:'Russia',itemStyle:{areaColor:'#B7AE98'}},{name:'Taiwan',itemStyle:{areaColor:'#C9B48C'}}]},
