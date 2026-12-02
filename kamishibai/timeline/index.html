@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>紙芝居 ― 満蒙開拓と新聞の年表</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 紙芝居版：一枚ずつめくる年表。やわらかい丸ゴシック、あたたかい紙色 */
+:root{--paper:#FFF8EC;--ink:#3b3a36;--muted:#6d675c;--red:#D9534A;--jp:#4E9A6A;--mc:#C08A5B;--sea:#3F7FB0;--sea2:#2E5F86;--sun:#FFD970}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:500 18px/1.95 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;color:var(--ink);background:#F6EBD6}
+ruby rt{font-size:.55em;color:var(--muted);font-weight:500}
+h1 rt,h2 rt,.tt rt{font-size:.38em}
+header{position:sticky;top:0;z-index:5;background:var(--sea2);color:#fff;padding:8px 14px 10px}
+header .t{font-size:12px;opacity:.9;display:flex;justify-content:space-between;gap:8px}
+header a{color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-top:6px;scrollbar-width:none}
+.chips button{flex:none;font:700 13px "Zen Maru Gothic",sans-serif;border:0;border-radius:20px;padding:3px 12px;background:#ffffff30;color:#fff;cursor:pointer}
+.chips button.on{background:var(--sun);color:#5a4300}
+.bar{height:6px;background:#ffffff30;border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);transition:width .3s}
+main{max-width:720px;margin:0 auto;padding:18px 14px 120px}
+.card{background:var(--paper);border-radius:24px;box-shadow:0 4px 0 #e2d3b4;padding:22px 22px 18px;position:relative;overflow:hidden;animation:flip .35s ease both}
+@keyframes flip{from{opacity:0;transform:translateX(24px) rotate(.6deg)}to{opacity:1;transform:none}}
+.card.back{animation-name:flipb}
+@keyframes flipb{from{opacity:0;transform:translateX(-24px) rotate(-.6deg)}to{opacity:1;transform:none}}
+.card:before{content:"";position:absolute;left:0;right:0;top:0;height:10px;background:var(--c,var(--sea))}
+.no{font-size:13px;color:var(--muted);font-weight:700}
+.kicker{display:inline-block;background:var(--sun);color:#5a4300;border-radius:20px;padding:1px 12px;font-size:14px;font-weight:700}
+h1{font-weight:900;font-size:clamp(28px,6vw,38px);line-height:1.4;margin:8px 0}
+h2{font-weight:900;font-size:clamp(22px,5vw,28px);line-height:1.45;margin:6px 0;color:var(--sea2)}
+.y{font-weight:900;font-size:clamp(44px,11vw,64px);line-height:1.1;color:var(--c,var(--sea))}
+.y small{font-size:18px;margin-left:8px;color:var(--muted)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--c);border-radius:20px;padding:0 10px;vertical-align:middle}
+.tt{font-weight:900;font-size:clamp(21px,5vw,26px);line-height:1.6;margin:6px 0 10px}
+.lead{background:#fff;border-radius:16px;padding:12px 16px;margin:10px 0}
+.q,.care,.how{border-radius:16px;padding:12px 16px;margin:14px 0 4px}
+.q{background:#FFF1B8;border:2px dashed #E8C34A}
+.care{background:#FCE9E4}.how{background:#E7F0F8}
+.q b,.care b,.how b{display:block;font-size:15px}
+.q p,.care p,.how p{margin:0}
+.src{font-size:13px;color:var(--muted);border-top:1px dashed #d8ccb4;margin-top:14px;padding-top:6px;line-height:1.6}
+.red{color:var(--red);font-weight:700}
+.black{--c:#4a4a4a}
+.c-jp{--c:var(--jp)}.c-mc{--c:var(--mc)}.c-np{--c:var(--sea)}.c-bk{--c:#4a4a4a}.c-red{--c:var(--red)}
+.keys{display:flex;flex-wrap:wrap;gap:6px}.keys span{font-size:13px;font-weight:700;color:#fff;border-radius:20px;padding:0 10px;background:var(--c)}
+details summary{cursor:pointer;font-weight:700;color:var(--sea2)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fffdf7;border-top:1px solid #e6d9bf;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
+nav button{font:700 17px "Zen Maru Gothic",sans-serif;border:0;border-radius:28px;padding:11px 22px;cursor:pointer;background:#EFE4CF;color:var(--ink)}
+nav button.next{background:var(--sun);color:#5a4300}
+nav button:disabled{opacity:.35;cursor:default}
+nav .n{font-size:13px;color:var(--muted);min-width:60px;text-align:center}
+a{color:var(--sea2)}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="t"><span>紙芝居（かみしばい）版の年表</span><span><a href="../map/">紙芝居・地図</a>｜<a href="../../timeline/">おとな向け</a>｜<a href="../../">トップ</a></span></div>
+  <div class="chips" id="chips"></div>
+  <div class="bar"><i id="bar"></i></div>
+</header>
+<main id="main"></main>
+<nav>
+  <button id="prev">← もどる</button>
+  <span class="n" id="num"></span>
+  <button class="next" id="next">めくる →</button>
+</nav>
+<script>
+const R=s=>s.replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
+const TAG={jp:'日本',mc:'満州・大陸',np:'新聞',bk:'新聞が軍の側へ',red:'いのち'};
+const ERAS=[
+{era:'はじめに',intro:`<span class="kicker">年表（ねんぴょう）</span><h1>{満蒙開拓|まんもうかいたく}と新聞の60年</h1>
+<div class="lead">むかし、日本から<b>{満州|まんしゅう}</b>（いまの中国の東北部）へ、たくさんの人が「{開拓|かいたく}」に行きました。<br>なぜ行ったのか。そのとき新聞は何を書いたのか。「次へ」を押すと、時代が少しずつ進みます。</div>
+<p>カードを<b>タップ（クリック）</b>すると、くわしい話と<b>{出典|しゅってん}</b>（どの本・資料に書いてあるか）が出てきます。</p>
+<div class="keys"><span style="--c:var(--jp)">日本</span><span style="--c:var(--mc)">満州・大陸</span><span style="--c:var(--sea)">新聞</span><span style="--c:#222">朝日の黒歴史</span><span style="--c:var(--red)">いのち</span></div>
+<p style="font-size:14px;color:var(--muted)">数字は、資料で確かめられたものだけを書いています。地図版は<a href="../map/">こちら</a>。</p>`,ev:[]},
+
+{era:'1894〜1905 戦争で大陸へ',intro:`<span class="kicker">01</span><h2>戦争に勝って、大陸に足場ができた</h2><div class="lead">二つの大きな戦争のあと、日本は満州に{鉄道|てつどう}と土地の{権利|けんり}を手に入れました。これが、のちの「満州へ行こう」の始まりです。</div>`,ev:[
+{y:'1894',t:'{日清|にっしん}戦争',c:'jp',d:'日本と{清|しん}（いまの中国）の戦争。翌1895年に日本が勝ちました。'},
+{y:'1904',t:'{日露|にちろ}戦争',c:'jp',d:'日本とロシアの戦争。満州が戦場になりました。'},
+{y:'1905',t:'ポーツマス{条約|じょうやく}',c:'mc',d:'日露戦争の{講和|こうわ}（仲直り）の約束。日本はロシアから、{長春|ちょうしゅん}〜{旅順|りょじゅん}の鉄道などを受けつぎました。',s:'国立公文書館「満州ノ経営ニ付報告ノ件」解説'}
+]},
+
+{era:'1906〜1930 満鉄と、苦しい村',intro:`<span class="kicker">02</span><h2>満鉄ができ、村は不景気に</h2><div class="lead">満州では大きな会社「満鉄」が鉄道や町をつくりました。いっぽう日本の村は、生活が苦しくなっていきます。</div>`,ev:[
+{y:'1906',t:'{満鉄|まんてつ}（{南満州鉄道株式会社|みなみまんしゅうてつどうかぶしきがいしゃ}）ができる',c:'mc',d:'「満鉄」は南満州鉄道株式会社の{略|りゃく}した呼び名で、同じ会社です。国とお金持ちが一緒にお金を出した会社で、鉄道のほか{炭鉱|たんこう}・港・町づくりもしました。',s:'社史「南満洲鉄道の歴史」、山口県文書館 史料解説'},
+{y:'1910',t:'{帝国在郷軍人会|ていこくざいごうぐんじんかい}ができる',c:'jp',d:'兵隊をやめて村や町にもどった人たち（{在郷軍人|ざいごうぐんじん}）の会。「軍隊と国民をつなぐ役」として、軍の考えを広める役目も期待されました。のちに会員は約300万と言われました。',s:'国立歴史民俗博物館研究報告 第126集（2006）、『鍬を握る』'},
+{y:'1923',t:'{関東大震災|かんとうだいしんさい}',c:'jp',d:'東京や横浜を大きな地震がおそいました。'},
+{y:'1929〜30',t:'世界の不景気と{昭和恐慌|しょうわきょうこう}',c:'jp',d:'アメリカから始まった不景気が日本にも来ました。{生糸|きいと}の値段が下がり、{蚕|かいこ}を育てていた長野県の村々はとても苦しくなりました。'}
+]},
+
+{era:'1931〜1932 満州事変と新聞',intro:`<span class="kicker">03</span><h2>線路の爆発、そして新聞が変わった</h2><div class="lead">満州で鉄道の線路が{爆破|ばくは}されました。じつは日本の軍が自分でやったことでした。それまで軍に{厳|きび}しかった新聞も、このころから軍を{応援|おうえん}するようになります。</div>`,ev:[
+{y:'1931',m:'9月18日',t:'{柳条湖|りゅうじょうこ}事件 → {満州事変|まんしゅうじへん}',c:'mc',d:'{奉天|ほうてん}（いまの{瀋陽|しんよう}）の近くで、満鉄の線路が爆発。日本の{関東軍|かんとうぐん}がやったのに、中国兵のしわざに見せかけました。<b class="red">多くの国民は、戦争が終わるまでこの本当のことを知りませんでした。</b>',s:'徳山喜雄（立正大学）論文、佐藤（日本大学）論文'},
+{y:'1931',m:'秋',t:'朝日新聞の{不買運動|ふばいうんどう}',c:'np',d:'それまで{軍縮|ぐんしゅく}（軍を小さくすること）を{訴|うった}えていた朝日新聞に対して、「朝日を買うな」という運動が起こりました。大阪朝日の{編集局長|へんしゅうきょくちょう}・{高原操|たかはらみさお}はこれに{危機感|ききかん}を持ちました。<br><span style="font-size:14px;color:var(--muted)">※在郷軍人会がこの運動にかかわったと言われますが、この年表ではまだ資料で確かめられていません。</span>',s:'プレジデントオンライン（後藤孝夫『辛亥革命から満州事変へ』を引用）'},
+{y:'1931',m:'10月1日',t:'大阪朝日の{社説|しゃせつ}が軍の{側|がわ}へ',c:'bk',d:'社説「満蒙の独立、成功せば{極東|きょくとう}平和の新保障」。満州を中国から分けて独立させよう、という内容で、関東軍の考えに沿うものでした。<b class="red">新聞が自分から軍を支える方へ向きを変えた{瞬間|しゅんかん}</b>です。',s:'プレジデントオンライン（後藤孝夫『辛亥革命から満州事変へ』）、神戸大学 学位論文（大阪朝日の論調転換）'},
+{y:'1931',m:'10月16日',t:'朝日が「{慰問袋|いもんぶくろ}」キャンペーン',c:'bk',d:'満州の日本軍へ{慰問袋|いもんぶくろ}を送ろうと読者からお金を集め、出した人の名前を毎日新聞にのせました。のちに軍の飛行機を{献納|けんのう}（さしあげる）運動へつながります。',s:'しんぶん赤旗 2018年1月16日'},
+{y:'1932',m:'3月1日',t:'「{満州国|まんしゅうこく}」ができる',c:'mc',d:'日本が実際には動かす国でした。わずか13年で消えます。',s:'早稲田大学 社会科学総合研究 別冊（2017）'},
+{y:'1932',m:'5月15日',t:'{五・一五|ごいちご}事件',c:'jp',d:'海軍の青年{将校|しょうこう}らが{犬養毅|いぬかいつよし}首相を{殺害|さつがい}。このときはまだ、軍を{批判|ひはん}する新聞もありました。',s:'しんぶん赤旗 2018年1月16日、文春オンライン'},
+{y:'1932',t:'第1回の{試験移民|しけんいみん}',c:'mc',d:'全国から500名。長野県には30人が{割|わ}り当てられました。',s:'中川村歴史民俗資料館 特別展冊子'},
+{y:'1932',t:'新聞が売れた',c:'np',d:'大阪朝日・東京朝日を合わせた部数は、事変の年は落ちこみましたが、1932年には<b>182万部あまり</b>（前の年より38万部増）になりました。戦争のニュースは新聞を売れるものにしました。',s:'プレジデントオンライン（『帝国日本のプロパガンダ』）'},
+{y:'1932',m:'12月19日',t:'新聞132社の「共同宣言」',c:'bk',d:'新聞社・{通信社|つうしんしゃ}132社が、そろって満州国を{支持|しじ}する宣言を出しました（大阪朝日の1面にものりました）。',s:'しんぶん赤旗 2018年1月16日'}
+]},
+
+{era:'1933〜1936 言葉が消えていく',intro:`<span class="kicker">04</span><h2>だまらされる時代</h2><div class="lead">先生がつかまり、軍の{反乱|はんらん}が起き、新聞はだんだん本当のことを書けなく（書かなく）なりました。そして国は「100万戸を満州へ」と決めます。</div>`,ev:[
+{y:'1933',m:'2月4日〜',t:'{二・四|にーよん}事件（長野県）',c:'jp',d:'<b>だれが</b>：警察が<br><b>だれを</b>：長野県の学校の先生たちなどを<br><b>どうした</b>：次々に{逮捕|たいほ}・{検挙|けんきょ}しました。<br><br>1933年2月4日から半年あまりのあいだに、先生など<b>600人あまり</b>が{治安維持法|ちあんいじほう}という法律に{違反|いはん}したとして検挙されました。そのうち<b>先生（{教職員|きょうしょくいん}）は230人</b>。日本の教育の歴史で<b>いちばん大きな先生への{弾圧|だんあつ}</b>とされています。<br><br><b>なぜ？</b> 先生たちは、{昭和恐慌|しょうわきょうこう}で苦しむ村の貧しい子どもたちを前に「暮らしを良くしたい」と考え、先生の{組合|くみあい}や新しい教育の運動に加わり、戦争に反対する声も上げていました。国はそれを「国にとって危ない考え」としました。<br><br><b>新聞は？</b> 事件の記事は長いあいだ{禁止|きんし}され、信濃毎日新聞が「教員赤化の全貌」と大きく報じたのは9月15日の{号外|ごうがい}でした。<br><br><b>その後</b>：学校には「国の方針に従おう」という空気が広がりました。それが、多くの{犠牲|ぎせい}を出した{満蒙開拓青少年義勇軍|まんもうかいたくせいしょうねんぎゆうぐん}に子どもたちを送り出すきっかけの一つになったとされます。',s:'『鍬を握る』12ページ／前田一男「長野県教員赤化事件（「二・四事件」）に関する研究(1)」立教大学教育学科研究年報60（2017。信濃毎日新聞の連載を引用）／越川求「『日本精神』による思想・文化・教育の動員枠組みの確立」同59／県立長野図書館「信州地域史料アーカイブ」二・四事件／長野県短期大学紀要52（信濃毎日新聞 1933年9月15日号外）'},
+{y:'1933',t:'{国際連盟|こくさいれんめい}をぬける',c:'jp',d:'満州国を世界に認めてもらえず、日本は国際連盟から{脱退|だったい}しました。'},
+{y:'1936',m:'2月26日',t:'{二・二六|ににろく}事件',c:'jp',d:'<b>だれが</b>：陸軍の若い{将校|しょうこう}たちが<br><b>だれを</b>：首相や大臣たちを<br><b>どうした</b>：兵隊を連れておそい、東京の中心を{占拠|せんきょ}しました（{反乱|はんらん}）。大雪の朝のことでした。<br><br><b>新聞社もねらわれた</b>：反乱軍の約60人が、{機関銃|きかんじゅう}をのせたトラックで東京朝日新聞社など6つの新聞社・通信社に押しかけました。こわされたのは<b>朝日だけ</b>。新聞を刷るための文字の型（{活字|かつじ}）を入れた棚がひっくり返され、損害は約3万円でした。反乱軍は自分たちの言い分を書いた紙を渡し「新聞にのせろ」と求めました。軍に厳しかった朝日を敵だと見ていたのです。<br><br><b>新聞はどうした？</b>：朝日には予備の活字があり、夕刊は出せました。でも「出せばもっと{刺激|しげき}する」という意見が強く、<b class="red">夕刊を出しませんでした</b>。国も朝8時すぎ、記事をのせることを全部禁止しました。<br><br><b>その後</b>：朝日は事件の直前まで、軍事費や言論をしばる法律を社説で批判していました。この事件のあと、新聞の軍への批判はほとんど消えます。「言論の自由は完全にトドメを{刺|さ}された」と書いた本もあります。',s:'文春オンライン「昭和の35大事件」解説（内務省警保局「昭和十一年中に於ける社会運動の状況」、高橋正衛『二・二六事件』、高宮太平『人間緒方竹虎』、前坂俊之『言論死して国ついに亡ぶ』を引用）／東洋経済オンライン（山岸良二）'},
+{y:'1936',t:'「20年で100万戸」計画',c:'mc',d:'国が、20年で100万戸を満州へ送る計画を立てました。満蒙開拓が国の大きな{政策|せいさく}になります。',s:'『鍬を握る』'},
+{y:'1936',m:'2月',t:'長野駅から第4次移民が出発',c:'mc',d:'長野駅を出て、{敦賀|つるが}港から満州へ渡りました。',s:'中川村歴史民俗資料館 特別展冊子'}
+]},
+
+{era:'1937〜1944 少年も、村ごとも',intro:`<span class="kicker">05</span><h2>大人だけでなく、子どもも、村ごとも</h2><div class="lead">中国との戦争が始まり、満州へは<b>10代の少年</b>も送られました。村をまるごと分けて送る「{分村|ぶんそん}」も進められました。</div>`,ev:[
+{y:'1937',m:'7月',t:'{日中|にっちゅう}戦争が始まる',c:'jp',d:'中国との全面的な戦争になりました。'},
+{y:'1938',t:'{満蒙開拓青少年義勇軍|まんもうかいたくせいしょうねんぎゆうぐん}',c:'mc',d:'少年たちは茨城県の{内原|うちはら}訓練所で約3か月訓練をうけ、満州へ。中川村から加わった小池中隊209人は、1938年3月に内原へ入り、9月に満州へ渡りました。',s:'中川村歴史民俗資料館 特別展冊子'},
+{y:'1938',t:'{南向村|みなかたむら}が「分村特別指定村」に',c:'mc',d:'3月、第6次本隊が敦賀から渡満（南向村から15名）。村を分けて満州に新しい村をつくる「分村」の特別な村に選ばれました。',s:'中川村歴史民俗資料館 特別展冊子'},
+{y:'1941',m:'12月8日',t:'{太平洋|たいへいよう}戦争',c:'jp',d:'アメリカ・イギリスとの戦争。当時の日本では「{大東亜|だいとうあ}戦争」と呼びました。'},
+{y:'1940年代',t:'新聞が戦争の歌や{標語|ひょうご}を広める',c:'bk',d:'朝日新聞は「父よあなたは強かった」「兵隊さんよありがとう」などの歌を{公募|こうぼ}しました。「欲しがりません勝つまでは」などの標語の公募にもかかわりました（ほかの新聞社も同じでした）。',s:'現代ビジネス（gendai.media）'},
+{y:'1944',t:'朝日、戦前いちばんの部数に',c:'np',d:'戦争が広がるにつれて部数がのび、1944年に<b>293万部あまり</b>。戦前で最も多い数でした。',s:'プレジデントオンライン（『帝国日本のプロパガンダ』）'}
+]},
+
+{era:'1945 すべてが崩れた年',intro:`<span class="kicker">06</span><h2>ソ連が来た。国は守ってくれなかった</h2><div class="lead">8月9日、ソ連（いまのロシアなど）の軍が満州に入ってきました。男の人の多くは兵隊にとられていて、開拓団に残っていたのは女の人、子ども、お年寄りでした。</div>`,ev:[
+{y:'1945',m:'3月10日',t:'東京大空襲',c:'jp',d:'アメリカ軍の{爆撃|ばくげき}で東京が焼けました。'},
+{y:'1945',m:'3〜6月',t:'{沖縄|おきなわ}戦',c:'jp',d:'沖縄で地上の戦い。住民もたくさん{犠牲|ぎせい}になりました。'},
+{y:'1945',m:'8月6日・9日',t:'広島・長崎に{原爆|げんばく}',c:'red',d:'原子爆弾が落とされました。'},
+{y:'1945',m:'8月9日',t:'ソ連が満州へ',c:'red',d:'開拓団の人たちは、歩いて逃げる「{逃避行|とうひこう}」に。うえ、病気、{集団自決|しゅうだんじけつ}などで多くの人が亡くなりました。くわしい数字は<a href="../map/">地図版</a>へ。',s:'『鍬を握る』'},
+{y:'1945',m:'8月15日',t:'戦争が終わる（{敗戦|はいせん}）',c:'jp',d:'しかし満州では、ここからが本当の苦しみでした。男の人たちはシベリアなどへ連れて行かれました（{抑留|よくりゅう}）。'},
+{y:'1945',m:'11月7日',t:'朝日「国民と共に{起|た}たん」',c:'bk',d:'朝日新聞は、戦争中に「真実の報道、{厳正|げんせい}なる批判」を十分に果たせなかったとして、社長ら{重役|じゅうやく}がやめると発表しました。<b class="red">新聞が自分の戦争責任を認めた宣言</b>です。',s:'神戸大学 学位論文（同宣言を収録）'}
+]},
+
+{era:'1946〜1981 帰れた人、帰れなかった人',intro:`<span class="kicker">07</span><h2>戦争が終わっても、終わらなかった</h2><div class="lead">日本へ帰れた人もいれば、中国に残された子どもや女性もいました。</div>`,tail:`<details style="margin-top:22px"><summary style="cursor:pointer;font-weight:700;color:var(--sea)">この年表のもとになった資料（出典）</summary>
+<div class="lead" style="font-size:15px;line-height:1.8">
+・信濃毎日新聞社編集局編『鍬を握る 満蒙開拓からの問い』<br>
+・中川村歴史民俗資料館 特別展冊子<br>
+・国立公文書館「満州ノ経営ニ付報告ノ件」解説／山口県文書館 史料解説／社史「南満洲鉄道の歴史」<br>
+・国立歴史民俗博物館研究報告 第126集（2006）<br>
+・前田一男「長野県教員赤化事件（二・四事件）に関する研究」（立教大学）<br>
+・越川求（立教大学）二・四事件研究／県立長野図書館 二・四事件 資料案内<br>
+・徳山喜雄（立正大学）「満州事変と新聞」論文<br>
+・佐藤（日本大学大学院 総合社会情報研究科紀要）論文<br>
+・神戸大学 学位論文（朝日新聞の論調と「国民と共に起たん」）<br>
+・プレジデントオンライン（後藤孝夫『辛亥革命から満州事変へ』、『帝国日本のプロパガンダ』を引用）<br>
+・しんぶん赤旗 2018年1月16日／文春オンライン／東洋経済オンライン／現代ビジネス<br>
+・早稲田大学 社会科学総合研究 別冊（2017）
+</div>
+<p style="font-size:14px;color:var(--muted)">ファーストドラフト（版 0.4／2026年11月29日）。まちがいを見つけたら教えてください。</p>
+<p><a href="../map/">地図版へ →</a>　<a href="../">トップへ</a></p></details>`,ev:[
+{y:'1946',t:'{引揚|ひきあ}げが始まる',c:'mc',d:'満州にいた日本人が、船で日本へ帰りはじめました。'},
+{y:'1959',t:'{戸籍|こせき}が消された',c:'red',d:'まだ中国で生きている人まで、法律で「亡くなった」ことにされ、戸籍が消されました。',s:'『鍬を握る』'},
+{y:'1972',t:'日中{国交正常化|こっこうせいじょうか}',c:'jp',d:'日本と中国が正式に国としてのつきあいを始めました。'},
+{y:'1981',t:'{残留孤児|ざんりゅうこじ}の{訪日調査|ほうにちちょうさ}',c:'mc',d:'中国に残された子どもたち（大人になっていました）が日本に来て、自分の家族をさがす調査が始まりました。',s:'『鍬を握る』'}
+]}
+];
+const QS=['',
+'戦争に勝つと、何が手に入るんだろう。そして、何を失うんだろう？',
+'村の暮らしが苦しくなったとき、人はどんな道を選ぶだろう？',
+'新聞が本当のことを書かなかったら、わたしたちはどうなるだろう？',
+'「みんなと同じ」でないとこわい。そんな空気は、どうして生まれるんだろう？',
+'10代の少年たちが満州へ。きみと同じくらいの年だね。もし自分だったら？',
+'「国が守ってくれる」と信じていた人たちは、そのとき何を思っただろう？',
+'戦争が終わっても続く苦しみ。いまのわたしたちに、何ができるだろう？'];
+// スライドを作る：表紙 → (章のとびら → 出来事…)×7 → さいごに
+const SL=[];
+SL.push({ch:0,c:'sea',h:`<span class="kicker">紙芝居（かみしばい）版</span><h1>{満蒙開拓|まんもうかいたく}と新聞の60年</h1>
+<div class="lead">むかし、日本からたくさんの人が<b>{満州|まんしゅう}</b>（いまの中国の東北部）へわたりました。<br>なぜ行ったの？ そのとき新聞は何を書いたの？ 一枚ずつ、めくってみよう。</div>
+<div class="how"><b>👆 読みかた</b><p>「めくる」を押すか、画面を左へスワイプ。上の見出しから、読みたい時代へとべます。自分のペースでどうぞ。</p></div>
+<div class="care"><b>🌱 さいしょに</b><p>人が亡くなる、つらい場面も出てきます。苦しくなったら、休んでだいじょうぶ。感じたことを、だれかに話してみてね。</p></div>
+<div class="keys" style="margin-top:12px"><span style="--c:var(--jp)">日本</span><span style="--c:var(--mc)">満州・大陸</span><span style="--c:var(--sea)">新聞</span><span style="--c:#4a4a4a">新聞が軍の側へ</span><span style="--c:var(--red)">いのち</span></div>`});
+ERAS.forEach((e,i)=>{ if(i===0)return;
+  SL.push({ch:i,c:'sea',h:e.intro.replace(/<span class="kicker">(\d+)<\/span>/,'<span class="kicker">第$1章</span>')+`<div class="q"><b>🤔 かんがえてみよう</b><p>${QS[i]}</p></div>`});
+  e.ev.forEach(v=>SL.push({ch:i,c:v.c,h:`<div class="y">${v.y}<small>${v.m||''}</small></div><span class="tag">${TAG[v.c]}</span><div class="tt">${v.t}</div><p>${v.d}</p>${v.s?`<div class="src">出典：${v.s}</div>`:''}`}));
+});
+SL.push({ch:8,c:'red',h:`<span class="kicker">さいごの1まい</span><h2>「あの時代」は遠くない</h2>
+<p>開拓団の人たちは、国にすすめられて海をわたり、つらい目にあいました。いっぽうで、満州の人たちから土地を取り上げた側でもありました。新聞も、はじめは軍に{厳|きび}しかったのに、だんだん軍を{応援|おうえん}するようになりました。</p>
+<div class="q"><b>💬 だれかと話してみよう</b><p>① いちばん心に残った一枚はどれ？ なぜ？<br>② みんなが同じ方向を向いているとき、「ちがうと思う」と言えるには、何が必要だろう？<br>③ ニュースを見るとき、どんなことに気をつけたい？</p></div>
+<p>正しい答えは、ひとつではありません。考えつづけることが、だいじです。</p>
+<p><a href="../map/">紙芝居・地図へ →</a></p>
+${ERAS[7].tail||''}`});
+const NAMES=['表紙','〜1905','〜1930','1931〜32','1933〜36','1937〜44','1945','1946〜','さいごに'];
+const chips=document.getElementById('chips');
+NAMES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(SL.findIndex(s=>s.ch===i));chips.appendChild(b)});
+let cur=0;
+function go(i,back){
+  cur=Math.max(0,Math.min(SL.length-1,i));
+  const s=SL[cur];
+  document.getElementById('main').innerHTML=`<article class="card c-${s.c}${back?' back':''}"><div class="no">${cur+1} / ${SL.length}</div>${R(s.h)}</article>`;
+  document.getElementById('num').textContent=(cur+1)+' / '+SL.length;
+  document.getElementById('bar').style.width=((cur+1)/SL.length*100)+'%';
+  document.getElementById('prev').disabled=cur===0;
+  const nx=document.getElementById('next'); nx.disabled=cur===SL.length-1; nx.textContent=cur===SL.length-1?'おわり':'めくる →';
+  [...chips.children].forEach((b,k)=>{b.className=k===s.ch?'on':''; if(k===s.ch)b.scrollIntoView({inline:'center',block:'nearest'})});
+  window.scrollTo(0,0);
+  history.replaceState(null,'','#'+cur);
+}
+document.getElementById('prev').onclick=()=>go(cur-1,true);
+document.getElementById('next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1,true)});
+let tx=null,ty=null;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?go(cur+1):go(cur-1,true)}},{passive:true});
+go(parseInt(location.hash.slice(1))||0);
+</script>
+</body>
+</html>
