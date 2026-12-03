@@ -75,6 +75,16 @@ nav #next.hintpulse svg{animation:nudge 1.4s ease-in-out infinite}
 .qmsg{background:#FFF1B8;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}
 .retbar{background:#E7F0F8;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:700;color:var(--sea2)}
 .score{margin-top:16px;background:#FFF1B8;border-radius:16px;padding:14px;text-align:center;font-weight:700;font-size:20px}
+.vbar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.vbtn{font:700 13px "Zen Maru Gothic",sans-serif;border:0;border-radius:20px;padding:4px 12px;background:#ffffff30;color:#fff;cursor:pointer}
+.vbtn.on{background:#FFD970;color:#5a4300}
+.vstat{font-size:12px;opacity:.95}
+.vpanel{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.vpanel[hidden]{display:none}
+.vcard{background:var(--paper);border-radius:24px 24px 0 0;padding:18px 20px calc(18px + env(safe-area-inset-bottom));max-width:560px;width:100%;line-height:1.8}
+.vcard label{display:block;margin:6px 0}
+.vhelp{font-size:13px;color:var(--muted);background:#fff;border-radius:12px;padding:8px 12px;margin:8px 0}
+.speaking{outline:3px solid #FFD970;outline-offset:4px}
 a{color:var(--sea2)}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 </style>
@@ -82,6 +92,7 @@ a{color:var(--sea2)}
 <body>
 <header>
   <div class="t"><span>紙芝居（かみしばい）版の年表</span><span><a href="../map/">紙芝居・地図</a>｜<a href="../../timeline/">おとな向け</a>｜<a href="../../">トップ</a></span></div>
+  <div class="vbar"><button id="vbtn" class="vbtn">🎧 ながら聞き</button><span id="vstat" class="vstat"></span></div>
   <div class="pbar" id="pbar"><span id="pts">⭐ 0</span><div class="track"><i id="pfill"></i></div><span id="pmax" style="font-size:12px;opacity:.8"></span></div><div class="chips" id="chips"></div>
   <div class="bar"><i id="bar"></i></div>
 </header>
@@ -92,6 +103,13 @@ a{color:var(--sea2)}
   <button class="next" id="next" aria-label="次のページ"><svg viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 Q15 12 9 19"/></svg></button>
 </nav>
 <div class="toast" id="toast"></div>
+<div class="vpanel" id="vpanel" hidden><div class="vcard"><b>🎧 ながら聞きモード</b>
+<p>お話とクイズを読み上げます。画面はつけたままにしてね。</p>
+<label><input type="radio" name="vm" value="voice" checked> 🎙 声でめくる（「つぎ」「もどる」「1番」など）</label>
+<label><input type="radio" name="vm" value="auto"> ⏩ 自動でめくる（聞くだけ）</label>
+<label>読む速さ <input type="range" id="vrate" min="0.7" max="1.4" step="0.1" value="1"></label>
+<div class="vhelp">声のことば：「つぎ」「もどる」「もう一回」「ストップ」／クイズは「1番」「2番」「A」「B」や、答えのことば</div>
+<p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="vstart">▶ はじめる</button><button class="btn alt" id="vclose">とじる</button></p></div></div>
 <script>
 const R=s=>s.replace(/\{([^|{}]+)\|([^{}]+)\}/g,'<ruby>$1<rt>$2</rt></ruby>');
 const TAG={jp:'日本',mc:'満州・大陸',np:'新聞',bk:'新聞が軍の側へ',red:'いのち'};
@@ -258,13 +276,15 @@ function quizHTML(s){const st=QS_STATE[s.qid]||(QS_STATE[s.qid]={mode:'main',don
  if(!st.done)h+='<p style="font-size:13px;color:var(--muted)">正解すると「めくる」で先へ進めます。</p>';
  return h}
 function answer(i){const s=SL[cur],st=QS_STATE[s.qid],qq=st.mode==='easy'?s.quiz.e:s.quiz;
- if(i===qq.a){const g=st.mode==='main'?10:5;PTS+=g;savePts(true);st.done=true;st.msg=`🎉 せいかい！ ⭐+${g}`+(st.mode==='easy'?'　ふりかえりの力だね！':'')+'<br><span style="font-size:14px;font-weight:500">つぎのページへ進むよ…</span>';const here=cur;setTimeout(()=>{if(cur===here)go(cur+1)},1500);}
+ if(i===qq.a){const g=st.mode==='main'?10:5;PTS+=g;savePts(true);st.done=true;st.msg=`🎉 せいかい！ ⭐+${g}`+(st.mode==='easy'?'　ふりかえりの力だね！':'')+'<br><span style="font-size:14px;font-weight:500">つぎのページへ進むよ…</span>';const here=cur;if(!V.on)setTimeout(()=>{if(cur===here)go(cur+1)},1500);}
  else if(st.mode==='main'){st.wrong=true;st.msg='おしい！ まちがいは、もう一度学ぶチャンス。元のページを読んでから、もう一回チャレンジしよう。';}
  else{st.done=true;st.msg=`こたえは「${qq.o[qq.a]}」。だいじょうぶ、先へ進もう！`;}
  go(cur)}
 function badge(){return PTS>=100?'🏅 れきし はかせ':PTS>=60?'🥈 れきし たんけん家':PTS>=20?'🥉 れきし みならい':'🌱 これから！'}
 function nextSlide(){const s=SL[cur];if(s.quiz&&!(QS_STATE[s.qid]||{}).done){const c=document.querySelector('.card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');toast('クイズに答えるとめくれるよ');return}if(cur>=SL.length-1){toast('おしまい。おつかれさま！');return}go(cur+1)}
-function go(i,back){
+function doReview(){const s=SL[cur];RET=cur;QS_STATE[s.qid].mode='easy';QS_STATE[s.qid].msg='';QS_STATE[s.qid].wrong=false;const i=SL.findIndex(x=>!x.quiz&&x.h.includes(s.quiz.back));go(i>=0?i:cur,true);}
+function doReturn(){const r=RET;RET=null;go(r)}
+function go(i,back){ if(V&&V.on){stopListen()}
   cur=Math.max(0,Math.min(SL.length-1,i));
   const s=SL[cur];
   let body=s.quiz?quizHTML(s):R(s.h);
@@ -278,12 +298,13 @@ function go(i,back){
   const nx=document.getElementById('next'); nx.disabled=cur===SL.length-1||(s.quiz&&!(QS_STATE[s.qid]||{}).done); nx.classList.toggle('hintpulse',cur<3);
   [...chips.children].forEach(b=>{const k=+b.dataset.ch;b.className=k===s.ch?'on':''; if(k===s.ch)b.scrollIntoView({inline:'center',block:'nearest'})});
   window.scrollTo(0,0);
+  if(V.on&&!V.hold)vSpeakCurrent();
   history.replaceState(null,'','#'+cur);
 }
 document.getElementById('main').addEventListener('click',e=>{
- const op=e.target.closest('[data-opt]');if(op){answer(+op.dataset.opt);return}
- if(e.target.closest('[data-review]')){const s=SL[cur];RET=cur;QS_STATE[s.qid].mode='easy';QS_STATE[s.qid].msg='';QS_STATE[s.qid].wrong=false;const i=SL.findIndex(x=>!x.quiz&&x.h.includes(s.quiz.back));go(i>=0?i:cur,true);return}
- if(e.target.closest('[data-ret]')){const r=RET;RET=null;go(r);return}
+ const op=e.target.closest('[data-opt]');if(op){V.on?(stopListen(),vAnswer(+op.dataset.opt)):answer(+op.dataset.opt);return}
+ if(e.target.closest('[data-review]')){doReview();return}
+ if(e.target.closest('[data-ret]')){doReturn();return}
  const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const t=a.dataset.go;const i=t==='ch1'?SL.findIndex(x=>x.ch===1):SL.findIndex(x=>x.id===t);if(i>=0)go(i,i<cur)});
 document.getElementById('prev').onclick=()=>go(cur-1,true);
 document.getElementById('next').onclick=()=>nextSlide();
@@ -292,6 +313,65 @@ let tx=null,ty=null;
 document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchmove',e=>{if(tx===null)return;const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;if(Math.abs(dx)>Math.abs(dy)*1.5){const c=document.querySelector('.card');if(c){c.style.animation='none';c.style.transform=`translateX(${dx*.35}px) rotate(${dx*.01}deg)`}}},{passive:true});
 document.addEventListener('touchend',e=>{const c=document.querySelector('.card');if(c){c.style.transform='';}if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?nextSlide():go(cur-1,true)}},{passive:true});
+
+// ===== ながら聞き（読み上げ＋音声操作） =====
+const V={tok:0,hold:false,on:false,mode:'voice',rate:1,rec:null,listening:false,wake:null,voice:null,afterSpeak:null};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function vStat(t){document.getElementById('vstat').textContent=t||''}
+function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));V.voice=vs.find(v=>/Kyoko|Google|O-ren|Otoya/i.test(v.name))||vs[0]||null}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function cleanText(el){const c=el.cloneNode(true);c.querySelectorAll('rt,.src,.hint,.no,.retbar,button,svg,.kicker').forEach(x=>x.remove());
+ return c.innerText.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}⏪⏩⭐]/gu,'').replace(/\s+/g,' ').trim()}
+function say(text,cb){if(!('speechSynthesis' in window)){cb&&cb();return}
+ const tk=++V.tok;speechSynthesis.cancel();const parts=(text.match(/[^。！？!?]+[。！？!?]?/g)||[text]).filter(x=>x.trim());let k=0;
+ const next=()=>{if(!V.on||tk!==V.tok)return;if(k>=parts.length){vStat('');cb&&cb();return}
+  const u=new SpeechSynthesisUtterance(parts[k++]);u.lang='ja-JP';u.rate=V.rate;if(V.voice)u.voice=V.voice;u.onend=next;u.onerror=next;speechSynthesis.speak(u)};
+ vStat('🔊 読んでいます…');next()}
+function vSpeakCurrent(){stopListen();const s=SL[cur];const card=document.querySelector('.card');if(!card)return;
+ let text;
+ if(s.quiz){const st=QS_STATE[s.qid];const qq=st.mode==='easy'?s.quiz.e:s.quiz;const ord=(st.ord&&st.ord[st.mode])||qq.o.map((_,i)=>i);
+  if(st.done){text='';}
+  else text='チャレンジ。'+qq.q+'　'+ord.map((oi,n)=>`${n+1}番、${qq.o[oi]}。`).join('　')+'　番号で答えてね。';
+ } else {text=cleanText(card);if(RET!==null)text+='　読み終わったら、クイズにもどるね。'}
+ say(text,()=>afterRead())}
+function afterRead(){const s=SL[cur];if(!V.on)return;
+ if(s.quiz){const st=QS_STATE[s.qid];if(st.done){vGo(cur+1);return} if(SR&&V.mode==='voice')listen();else{vStat('👆 画面で答えをえらんでね')}return}
+ const here=cur;
+ if(RET!==null){setTimeout(()=>{if(V.on&&cur===here&&RET!==null)doReturn()},1200);return}
+ if(cur>=SL.length-1){say('おしまい。ここまでの星は'+PTS+'ポイント。'+badge().replace(/[^\p{L}\p{N}ー ]/gu,'')+'。おつかれさま。',()=>vOff());return}
+ if(V.mode==='auto'||!SR){vStat('⏩ まもなく次へ');setTimeout(()=>{if(V.on&&cur===here&&!speechSynthesis.speaking)vGo(cur+1)},2500)}
+ else listen()}
+function vGo(i){if(i<SL.length)go(i)}
+function listen(){if(!SR||!V.on)return;stopListen();const r=new SR();V.rec=r;r.lang='ja-JP';r.interimResults=false;r.maxAlternatives=3;
+ r.onresult=e=>{const alts=[...e.results[0]].map(a=>a.transcript.replace(/\s/g,''));handleVoice(alts)};
+ r.onend=()=>{V.listening=false;if(V.on&&V.rec===r&&!speechSynthesis.speaking)setTimeout(()=>{if(V.on&&V.rec===r)listen()},300)};
+ r.onerror=e=>{if(e.error==='not-allowed'){vStat('🎙 マイクが使えません。自動でめくるに切りかえます');V.mode='auto';afterRead()}};
+ try{r.start();V.listening=true;vStat('🎙 聞いています…「つぎ」「もどる」'+(SL[cur].quiz?'「1番」':''))}catch(e){}}
+function stopListen(){if(V.rec){const r=V.rec;V.rec=null;try{r.abort()}catch(e){}}V.listening=false}
+const NUM=[/^(1|１|一|いち|いっ|エー|ａ|a)/i,/^(2|２|二|にばん|に$|ニ|ビー|ｂ|b)/i,/^(3|３|三|さん|サン|シー|ｃ|c)/i,/^(4|４|四|よん|し$|ディー|d)/i];
+function handleVoice(alts){const s=SL[cur];
+ for(const t of alts){
+  if(/(ストップ|とめて|止めて|やめて|終わり|おわり)/.test(t)){stopListen();say('ながら聞きを止めます。',()=>vOff());return}
+  if(/(もう一回|もういちど|もう1回|もう一度|くりかえ|繰り返)/.test(t)){vSpeakCurrent();return}
+  if(s.quiz&&!QS_STATE[s.qid].done){const st=QS_STATE[s.qid];const qq=st.mode==='easy'?s.quiz.e:s.quiz;const ord=(st.ord&&st.ord[st.mode])||qq.o.map((_,i)=>i);
+   let idx=-1;ord.forEach((oi,n)=>{if(idx<0&&t.includes(qq.o[oi].replace(/\s/g,'')))idx=oi});
+   if(idx<0)NUM.forEach((re,n)=>{if(idx<0&&n<ord.length&&re.test(t))idx=ord[n]});
+   if(idx>=0){stopListen();vAnswer(idx);return}}
+  if(/(もどる|戻|まえ|前)/.test(t)){stopListen();go(Math.max(0,cur-1),true);return}
+  if(/(つぎ|次|めくって|すすんで|進んで|ネクスト|オッケー|OK|ok|はい)/.test(t)){if(s.quiz&&!QS_STATE[s.qid].done){say('クイズに答えてね。番号で言ってね。',()=>listen());return}stopListen();vGo(cur+1);return}
+ }
+ say('ごめんね、もう一回言ってね。',()=>listen())}
+function vAnswer(i){const s=SL[cur];V.hold=true;answer(i);V.hold=false;const st=QS_STATE[s.qid];
+ if(st.done){const ok=/せいかい/.test(st.msg);say(ok?'せいかい！ 星がふえたよ。':st.msg.replace(/<[^>]+>/g,''),()=>vGo(cur+1))}
+ else if(st.wrong){say('おしい！ 元のページを、いっしょに読もう。',()=>doReview())}}
+function vOn(){V.on=true;document.getElementById('vbtn').classList.add('on');document.getElementById('vbtn').textContent='🎧 ながら聞き中（とめる）';
+ try{if('wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>V.wake=w).catch(()=>{})}catch(e){}
+ vSpeakCurrent()}
+function vOff(){V.on=false;V.tok++;stopListen();try{speechSynthesis.cancel()}catch(e){}vStat('');const b=document.getElementById('vbtn');b.classList.remove('on');b.textContent='🎧 ながら聞き';try{V.wake&&V.wake.release()}catch(e){}V.wake=null}
+document.getElementById('vbtn').onclick=()=>{if(V.on){vOff();return}if(!('speechSynthesis' in window)){toast('このブラウザは読み上げに対応していません');return}document.getElementById('vpanel').hidden=false};
+document.getElementById('vclose').onclick=()=>{document.getElementById('vpanel').hidden=true};
+document.getElementById('vstart').onclick=()=>{V.mode=document.querySelector('input[name=vm]:checked').value;V.rate=+document.getElementById('vrate').value;if(V.mode==='voice'&&!SR){toast('このブラウザは音声操作に未対応。自動でめくるにします');V.mode='auto'}document.getElementById('vpanel').hidden=true;vOn()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&V.on&&'wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>V.wake=w).catch(()=>{})});
 savePts();
 go(parseInt(location.hash.slice(1))||0);
 savePts();
