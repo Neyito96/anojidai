@@ -22,7 +22,7 @@ header a{color:#fff}
 .chips button.on{background:var(--sun);color:#5a4300}
 .bar{height:6px;background:#ffffff30;border-radius:3px;margin-top:8px;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--sun);transition:width .3s}
-main{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+main{max-width:720px;margin:0 auto;padding:18px 30px 60px}
 .card{background:var(--paper);border-radius:24px;box-shadow:0 4px 0 #e2d3b4;padding:22px 22px 18px;position:relative;overflow:hidden;animation:flip .35s ease both}
 @keyframes flip{from{opacity:0;transform:perspective(1400px) rotateY(-28deg) translateX(40px);transform-origin:left center}to{opacity:1;transform:none;transform-origin:left center}}
 .card.back{animation-name:flipb}
@@ -51,11 +51,15 @@ h2{font-weight:900;font-size:clamp(22px,5vw,28px);line-height:1.45;margin:6px 0;
 .btn{display:inline-block;background:var(--sun);color:#5a4300;font-weight:700;border-radius:24px;padding:6px 16px;text-decoration:none}.btn.alt{background:#E7F0F8;color:var(--sea2)}
 .keys{display:flex;flex-wrap:wrap;gap:6px}.keys span{font-size:13px;font-weight:700;color:#fff;border-radius:20px;padding:0 10px;background:var(--c)}
 details summary{cursor:pointer;font-weight:700;color:var(--sea2)}
-nav button{position:fixed;top:50%;z-index:6;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,217,112,.92);color:#5a4300;font:900 24px "Zen Maru Gothic",sans-serif;cursor:pointer;box-shadow:0 3px 0 #e2c45a;transform:translateY(-50%)}
-nav #prev{left:max(8px,calc(50% - 420px))} nav #next{right:max(8px,calc(50% - 420px))}
-nav button:disabled{opacity:.25;cursor:default}
-nav .n{display:none}
-@media(hover:none){nav button{display:none}}
+nav button{position:fixed;top:50%;z-index:6;width:30px;height:80px;border:0;padding:0;cursor:pointer;transform:translateY(-50%);background:rgba(255,248,236,.78);box-shadow:0 2px 8px rgba(80,60,20,.12);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background .2s,opacity .2s}
+nav #prev{left:0;border-radius:0 42px 42px 0}
+nav #next{right:0;border-radius:42px 0 0 42px}
+nav button svg{width:24px;height:24px}
+nav button:hover:not(:disabled),nav button:active:not(:disabled){background:#FFD970}
+nav button:disabled{opacity:0;pointer-events:none}
+nav #next.hintpulse svg{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@media(min-width:900px){main{padding:18px 14px 60px} nav #prev{left:calc(50% - 440px)} nav #next{right:calc(50% - 440px)} nav button{width:46px;height:96px}}
 .hint{font-size:14px;color:var(--muted);text-align:center;margin-top:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b3a36;color:#fff;border-radius:20px;padding:8px 16px;font-weight:700;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:.92}
@@ -83,9 +87,9 @@ a{color:var(--sea2)}
 </header>
 <main id="main"></main>
 <nav>
-  <button id="prev" aria-label="前のページ">‹</button>
+  <button id="prev" aria-label="前のページ"><svg viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 Q9 12 15 19"/></svg></button>
   <span class="n" id="num"></span>
-  <button class="next" id="next" aria-label="次のページ">›</button>
+  <button class="next" id="next" aria-label="次のページ"><svg viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 Q15 12 9 19"/></svg></button>
 </nav>
 <div class="toast" id="toast"></div>
 <script>
@@ -271,7 +275,7 @@ function go(i,back){
   document.getElementById('num').textContent=(cur+1)+' / '+SL.length;
   document.getElementById('bar').style.width=((cur+1)/SL.length*100)+'%';
   document.getElementById('prev').disabled=cur===0;
-  const nx=document.getElementById('next'); nx.disabled=cur===SL.length-1||(s.quiz&&!(QS_STATE[s.qid]||{}).done); nx.textContent='›';
+  const nx=document.getElementById('next'); nx.disabled=cur===SL.length-1||(s.quiz&&!(QS_STATE[s.qid]||{}).done); nx.classList.toggle('hintpulse',cur<3);
   [...chips.children].forEach(b=>{const k=+b.dataset.ch;b.className=k===s.ch?'on':''; if(k===s.ch)b.scrollIntoView({inline:'center',block:'nearest'})});
   window.scrollTo(0,0);
   history.replaceState(null,'','#'+cur);
