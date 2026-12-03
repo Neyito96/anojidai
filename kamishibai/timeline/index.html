@@ -54,6 +54,13 @@ nav button{font:700 17px "Zen Maru Gothic",sans-serif;border:0;border-radius:28p
 nav button.next{background:var(--sun);color:#5a4300}
 nav button:disabled{opacity:.35;cursor:default}
 nav .n{font-size:13px;color:var(--muted);min-width:60px;text-align:center}
+.opts{display:grid;gap:10px;margin:12px 0}
+.opt{font:700 18px "Zen Maru Gothic",sans-serif;text-align:left;border:2px solid #E2D3B4;background:#fff;border-radius:16px;padding:12px 16px;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--sun);background:#FFFBEA}
+.opt:disabled{opacity:.6;cursor:default}
+.qmsg{background:#FFF1B8;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}
+.retbar{background:#E7F0F8;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-weight:700;color:var(--sea2)}
+.score{margin-top:16px;background:#FFF1B8;border-radius:16px;padding:14px;text-align:center;font-weight:700;font-size:20px}
 a{color:var(--sea2)}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 </style>
@@ -61,7 +68,7 @@ a{color:var(--sea2)}
 <body>
 <header>
   <div class="t"><span>紙芝居（かみしばい）版の年表</span><span><a href="../map/">紙芝居・地図</a>｜<a href="../../timeline/">おとな向け</a>｜<a href="../../">トップ</a></span></div>
-  <div class="chips" id="chips"></div>
+  <div style="text-align:right;font-weight:700;font-size:14px;margin-top:2px"><span id="pts">⭐ 0</span></div><div class="chips" id="chips"></div>
   <div class="bar"><i id="bar"></i></div>
 </header>
 <main id="main"></main>
@@ -186,6 +193,7 @@ SL.push({ch:0,c:'sea',h:`<span class="kicker">紙芝居（かみしばい）版<
 <div class="how"><b>👆 読みかた</b><p>「めくる」を押すか、画面を左へスワイプ。上の見出しから、読みたい時代へとべます。自分のペースでどうぞ。</p></div>
 <div class="care"><b>🌱 さいしょに</b><p>人が亡くなる、つらい場面も出てきます。苦しくなったら、休んでだいじょうぶ。感じたことを、だれかに話してみてね。</p></div>
 <p style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px"><a class="btn" href="#" data-go="p1890">⏪ 時間をさかのぼる（序章へ）</a><a class="btn alt" href="#" data-go="ch1">▶ 日清戦争の前から読む</a></p>
+<div class="how" style="background:#FFF1B8"><b>🎮 チャレンジ</b><p>章の終わりにクイズがあります。正解で⭐がたまります。まちがえても大丈夫。元のページでふりかえって、もう一回チャレンジ！</p></div>
 <div class="keys" style="margin-top:12px"><span style="--c:var(--jp)">日本</span><span style="--c:var(--mc)">満州・大陸</span><span style="--c:var(--sea)">新聞</span><span style="--c:#4a4a4a">新聞が軍の側へ</span><span style="--c:var(--red)">いのち</span></div>`});
 PRE.forEach(p=>SL.push({ch:9,id:p.id,c:p.c,h:p.h}));
 ERAS.forEach((e,i)=>{ if(i===0)return;
@@ -198,30 +206,74 @@ SL.push({ch:8,c:'red',h:`<span class="kicker">さいごの1まい</span><h2>「�
 <p>正しい答えは、ひとつではありません。考えつづけることが、だいじです。</p>
 <p><a href="../map/">紙芝居・地図へ →</a></p>
 ${ERAS[7].tail||''}`});
+
+// ===== クイズ（チャレンジ）：章の終わりに出す。まちがえたら復習→やさしい問題 =====
+const QZ={
+9:[{q:'イギリスが中国にこっそり売りこんだものは？',o:['お茶','アヘン','銀','布'],a:1,back:'お茶と銀と',e:{q:'アヘンとは、どんなもの？',o:['やめられなくなる麻薬','お茶の葉っぱ','銀のお金'],a:0}},
+   {q:'アメリカが日本の港を開かせたかった、いちばんの理由は？',o:['中国へ行くとちゅうの補給のため','日本のお米を買うため','日本に住むため'],a:0,back:'黒船がやってきた',e:{q:'黒船に乗ってきたのは、どこの国の人？',o:['アメリカ','イギリス','中国'],a:0}}],
+1:[{q:'日清戦争で、日本と清が取り合ったのはどこ？',o:['朝鮮','台湾','満州','沖縄'],a:0,back:'となりの国・',e:{q:'日清戦争の「清」は、いまのどこの国？',o:['中国','ロシア','アメリカ'],a:0}}],
+2:[{q:'「満鉄」の正式な名前は？',o:['南満州鉄道株式会社','満州国国有鉄道','日本国有鉄道'],a:0,back:'南満州鉄道株式会社',e:{q:'満鉄は、鉄道のほかに何をした？',o:['炭鉱や町づくり','学校だけ','なにもしなかった'],a:0}}],
+3:[{q:'柳条湖で線路を爆破したのは、ほんとうはだれ？',o:['日本の関東軍','中国の兵隊','ソ連の軍'],a:0,back:'{柳条湖|',e:{q:'そのことを、多くの日本人は戦争が終わるまで知っていた？',o:['知らなかった','知っていた'],a:0}},
+   {q:'満州国が、国だけで売っていた（専売）ものは？',o:['アヘン','お米','鉄'],a:0,back:'またあらわれた',e:{q:'約100年前、中国にアヘンを売りこんだのはどこの国？',o:['イギリス','フランス','日本'],a:0}}],
+4:[{q:'二・四事件でつかまった人に多かったのは？',o:['学校の先生','兵隊','新聞記者'],a:0,back:'二・四',e:{q:'二・四事件が起きたのは、どこの県？',o:['長野県','東京都','大阪府'],a:0}}],
+5:[{q:'1941年の夏、アメリカが日本への輸出を止めたものは？',o:['石油','お米','綿'],a:0,back:'石油が止まった',e:{q:'石油がないと、動かなくなるものは？',o:['船や飛行機','田んぼ','手紙'],a:0}}],
+6:[{q:'1945年8月9日、満州に攻めこんできた国は？',o:['ソ連','アメリカ','中国'],a:0,back:'ソ連が満州へ',e:{q:'そのとき開拓団に残っていたのは？',o:['お年よりと女の人、子どもたち','兵隊たち','だれもいなかった'],a:0}}],
+7:[{q:'中国に残された日本人の子どもたちは、何とよばれる？',o:['残留孤児','義勇軍','引揚者'],a:0,back:'{残留孤児|',e:{q:'日本と中国が国交を開いたのは何年？',o:['1972年','1945年','2000年'],a:0}}]
+};
+let PTS=0; try{PTS=+localStorage.getItem('kami_pts')||0}catch(e){}
+const QS_STATE={}; let RET=null;
+function savePts(){try{localStorage.setItem('kami_pts',PTS)}catch(e){} const el=document.getElementById('pts'); if(el)el.textContent='⭐ '+PTS;}
 const NAMES=['表紙','1876〜1905','〜1930','1931〜32','1933〜36','1937〜44','1945','1946〜','さいごに','⏪ 序章'];
 const ORDER=[0,9,1,2,3,4,5,6,7,8];
+
+[9,1,2,3,4,5,6,7].forEach(c=>{(QZ[c]||[]).forEach((qq,k)=>{let last=-1;SL.forEach((x,i)=>{if(x.ch===c)last=i});SL.splice(last+1,0,{ch:c,c:'sea',quiz:qq,qid:c+'-'+k,h:''})})});
 const chips=document.getElementById('chips');
 ORDER.forEach(i=>{const b=document.createElement('button');b.textContent=NAMES[i];b.dataset.ch=i;b.onclick=()=>go(SL.findIndex(s=>s.ch===i));chips.appendChild(b)});
 let cur=0;
+
+function quizHTML(s){const st=QS_STATE[s.qid]||(QS_STATE[s.qid]={mode:'main',done:false,msg:''});const qq=st.mode==='easy'?s.quiz.e:s.quiz;
+ let h=`<span class="kicker">🎮 チャレンジ${st.mode==='easy'?'（もう一回！）':''}</span><div class="tt">${qq.q}</div><div class="opts">`;
+ const key=st.mode;st.ord=st.ord||{};if(!st.ord[key]){st.ord[key]=qq.o.map((_,i)=>i).sort(()=>Math.random()-.5)}
+ st.ord[key].forEach(i=>{h+=`<button class="opt" data-opt="${i}" ${st.done?'disabled':''}>${qq.o[i]}</button>`});
+ h+='</div>';
+ if(st.msg)h+=`<div class="qmsg">${st.msg}</div>`;
+ if(st.wrong&&!st.done&&st.mode==='main')h+=`<p><button class="btn" data-review="1">📖 元のページでふりかえる</button></p>`;
+ if(!st.done)h+='<p style="font-size:13px;color:var(--muted)">正解すると「めくる」で先へ進めます。</p>';
+ return h}
+function answer(i){const s=SL[cur],st=QS_STATE[s.qid],qq=st.mode==='easy'?s.quiz.e:s.quiz;
+ if(i===qq.a){const g=st.mode==='main'?10:5;PTS+=g;savePts();st.done=true;st.msg=`🎉 せいかい！ ⭐+${g}`+(st.mode==='easy'?'　ふりかえりの力だね！':'');}
+ else if(st.mode==='main'){st.wrong=true;st.msg='おしい！ まちがいは、もう一度学ぶチャンス。元のページを読んでから、もう一回チャレンジしよう。';}
+ else{st.done=true;st.msg=`こたえは「${qq.o[qq.a]}」。だいじょうぶ、先へ進もう！`;}
+ go(cur)}
+function badge(){return PTS>=100?'🏅 れきし はかせ':PTS>=60?'🥈 れきし たんけん家':PTS>=20?'🥉 れきし みならい':'🌱 これから！'}
+function nextSlide(){const s=SL[cur];if(s.quiz&&!(QS_STATE[s.qid]||{}).done)return;go(cur+1)}
 function go(i,back){
   cur=Math.max(0,Math.min(SL.length-1,i));
   const s=SL[cur];
-  document.getElementById('main').innerHTML=`<article class="card c-${s.c}${back?' back':''}"><div class="no">${cur+1} / ${SL.length}</div>${R(s.h)}</article>`;
+  let body=s.quiz?quizHTML(s):R(s.h);
+  if(RET!==null&&!s.quiz) body=`<div class="retbar">📖 ふりかえり中<br><button class="btn" data-ret="1">読んだ！ クイズにもどる ▶</button></div>`+body;
+  if(cur===SL.length-1) body+=`<div class="score">ここまでの ⭐ <b>${PTS}</b> ポイント<br>${badge()}</div>`;
+  document.getElementById('main').innerHTML=`<article class="card c-${s.c}${back?' back':''}"><div class="no">${cur+1} / ${SL.length}</div>${body}</article>`;
   document.getElementById('num').textContent=(cur+1)+' / '+SL.length;
   document.getElementById('bar').style.width=((cur+1)/SL.length*100)+'%';
   document.getElementById('prev').disabled=cur===0;
-  const nx=document.getElementById('next'); nx.disabled=cur===SL.length-1; nx.textContent=cur===SL.length-1?'おわり':'めくる →';
+  const nx=document.getElementById('next'); nx.disabled=cur===SL.length-1||(s.quiz&&!(QS_STATE[s.qid]||{}).done); nx.textContent=cur===SL.length-1?'おわり':'めくる →';
   [...chips.children].forEach(b=>{const k=+b.dataset.ch;b.className=k===s.ch?'on':''; if(k===s.ch)b.scrollIntoView({inline:'center',block:'nearest'})});
   window.scrollTo(0,0);
   history.replaceState(null,'','#'+cur);
 }
-document.getElementById('main').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const t=a.dataset.go;const i=t==='ch1'?SL.findIndex(x=>x.ch===1):SL.findIndex(x=>x.id===t);if(i>=0)go(i,i<cur)});
+document.getElementById('main').addEventListener('click',e=>{
+ const op=e.target.closest('[data-opt]');if(op){answer(+op.dataset.opt);return}
+ if(e.target.closest('[data-review]')){const s=SL[cur];RET=cur;QS_STATE[s.qid].mode='easy';QS_STATE[s.qid].msg='';QS_STATE[s.qid].wrong=false;const i=SL.findIndex(x=>!x.quiz&&x.h.includes(s.quiz.back));go(i>=0?i:cur,true);return}
+ if(e.target.closest('[data-ret]')){const r=RET;RET=null;go(r);return}
+ const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const t=a.dataset.go;const i=t==='ch1'?SL.findIndex(x=>x.ch===1):SL.findIndex(x=>x.id===t);if(i>=0)go(i,i<cur)});
 document.getElementById('prev').onclick=()=>go(cur-1,true);
-document.getElementById('next').onclick=()=>go(cur+1);
-document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1,true)});
+document.getElementById('next').onclick=()=>nextSlide();
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')nextSlide();if(e.key==='ArrowLeft')go(cur-1,true)});
 let tx=null,ty=null;
 document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?go(cur+1):go(cur-1,true)}},{passive:true});
+document.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){dx<0?nextSlide():go(cur-1,true)}},{passive:true});
+savePts();
 go(parseInt(location.hash.slice(1))||0);
 </script>
 </body>
