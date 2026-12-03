@@ -46,6 +46,7 @@ h2{font-weight:900;font-size:clamp(22px,5vw,28px);line-height:1.45;margin:6px 0;
 .red{color:var(--red);font-weight:700}
 .black{--c:#4a4a4a}
 .c-jp{--c:var(--jp)}.c-mc{--c:var(--mc)}.c-np{--c:var(--sea)}.c-bk{--c:#4a4a4a}.c-red{--c:var(--red)}
+.btn{display:inline-block;background:var(--sun);color:#5a4300;font-weight:700;border-radius:24px;padding:6px 16px;text-decoration:none}.btn.alt{background:#E7F0F8;color:var(--sea2)}
 .keys{display:flex;flex-wrap:wrap;gap:6px}.keys span{font-size:13px;font-weight:700;color:#fff;border-radius:20px;padding:0 10px;background:var(--c)}
 details summary{cursor:pointer;font-weight:700;color:var(--sea2)}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fffdf7;border-top:1px solid #e6d9bf;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center}
@@ -101,7 +102,8 @@ const ERAS=[
 {y:'1931',m:'秋',t:'朝日新聞の{不買運動|ふばいうんどう}',c:'np',d:'それまで{軍縮|ぐんしゅく}（軍を小さくすること）を{訴|うった}えていた朝日新聞に対して、「朝日を買うな」という運動が起こりました。大阪朝日の{編集局長|へんしゅうきょくちょう}・{高原操|たかはらみさお}はこれに{危機感|ききかん}を持ちました。<br><span style="font-size:14px;color:var(--muted)">※在郷軍人会がこの運動にかかわったと言われますが、この年表ではまだ資料で確かめられていません。</span>',s:'プレジデントオンライン（後藤孝夫『辛亥革命から満州事変へ』を引用）'},
 {y:'1931',m:'10月1日',t:'大阪朝日の{社説|しゃせつ}が軍の{側|がわ}へ',c:'bk',d:'社説「満蒙の独立、成功せば{極東|きょくとう}平和の新保障」。満州を中国から分けて独立させよう、という内容で、関東軍の考えに沿うものでした。<b class="red">新聞が自分から軍を支える方へ向きを変えた{瞬間|しゅんかん}</b>です。',s:'プレジデントオンライン（後藤孝夫『辛亥革命から満州事変へ』）、神戸大学 学位論文（大阪朝日の論調転換）'},
 {y:'1931',m:'10月16日',t:'朝日が「{慰問袋|いもんぶくろ}」キャンペーン',c:'bk',d:'満州の日本軍へ{慰問袋|いもんぶくろ}を送ろうと読者からお金を集め、出した人の名前を毎日新聞にのせました。のちに軍の飛行機を{献納|けんのう}（さしあげる）運動へつながります。',s:'しんぶん赤旗 2018年1月16日'},
-{y:'1932',m:'3月1日',t:'「{満州国|まんしゅうこく}」ができる',c:'mc',d:'日本が実際には動かす国でした。わずか13年で消えます。',s:'早稲田大学 社会科学総合研究 別冊（2017）'},
+{y:'1932',m:'3月1日',t:'「{満州国|まんしゅうこく}」ができる',c:'mc',d:'日本が実際には動かす国でした。わずか13年で消えます。<br>合言葉は「<b>{五族協和|ごぞくきょうわ}</b>」。日本・漢・満州・蒙古・朝鮮の5つの民族が、なかよく協力する国、という意味です。国旗の色も、黄＝満州、赤＝日本、青＝漢、白＝蒙古、黒＝朝鮮をあらわしていました。<br>🤔 でも、国を動かしていたのは、どの民族の人たちだったと思う？',s:'早稲田大学 社会科学総合研究 別冊（2017）'},
+{y:'1932',m:'〜1945',t:'またあらわれた「アヘン」',c:'red',d:'満州国は、アヘンを国だけが売る「{専売|せんばい}」にしました。「少しずつ減らす」と言いながら、実際には吸うことを認めたのと同じでした。そのもうけは満州国のお金や、軍のひみつのお金になったといわれます。<br>戦争のあとの<b>東京裁判</b>でも、日本が中国でアヘンをどう使ったかを示す文書が、{証拠|しょうこ}として出されました。<br><br>約100年前、イギリスが中国にしたことを、こんどは日本がしていたのです。<br><a class="btn alt" href="#" data-go="popium">⏪ アヘン戦争のページへもどる</a> <a class="btn" href="https://www.asahi.com/special/manchukuo-opium/" target="_blank" rel="noopener">朝日新聞の特集を見る ↗</a><br><span style="font-size:13px">※朝日新聞の特集は、有料記事をふくむ場合があります。</span>',s:'朝日新聞デジタル特集「満州 アヘンでできた理想郷」、現代ビジネス（山室信一『キメラ』増補版の引用、古海忠之の回想）／現代ビジネス「闇に埋もれた戦前日本の対中『アヘン政策』」（1946年の南京高等法院の文書が東京裁判の検察側証拠に）'},
 {y:'1932',m:'5月15日',t:'{五・一五|ごいちご}事件',c:'jp',d:'海軍の青年{将校|しょうこう}らが{犬養毅|いぬかいつよし}首相を{殺害|さつがい}。このときはまだ、軍を{批判|ひはん}する新聞もありました。',s:'しんぶん赤旗 2018年1月16日、文春オンライン'},
 {y:'1932',t:'第1回の{試験移民|しけんいみん}',c:'mc',d:'全国から500名。長野県には30人が{割|わ}り当てられました。',s:'中川村歴史民俗資料館 特別展冊子'},
 {y:'1932',t:'新聞が売れた',c:'np',d:'大阪朝日・東京朝日を合わせた部数は、事変の年は落ちこみましたが、1932年には<b>182万部あまり</b>（前の年より38万部増）になりました。戦争のニュースは新聞を売れるものにしました。',s:'プレジデントオンライン（『帝国日本のプロパガンダ』）'},
@@ -157,6 +159,13 @@ const ERAS=[
 {y:'1981',t:'{残留孤児|ざんりゅうこじ}の{訪日調査|ほうにちちょうさ}',c:'mc',d:'中国に残された子どもたち（大人になっていました）が日本に来て、自分の家族をさがす調査が始まりました。',s:'『鍬を握る』'}
 ]}
 ];
+const PRE=[
+{id:'p1890',c:'jp',h:`<span class="kicker">⏪ 序章　時間をさかのぼる（1）</span><div class="y">1890</div><div class="tt">日本を守る「線」</div><p>日清戦争の4年前。日本の{首相|しゅしょう}・山県{有朋|ありとも}は言いました。「日本の国境（主権線）を守るだけでは足りない。そのまわりの<b>利益線</b>も守らなければ」。その利益線とは、となりの<b>朝鮮</b>のことでした。</p><p>でも、なぜそんなに心配したのでしょう？ もっと前へ、さかのぼってみよう。</p><div class="src">出典：All About「日本独立の維持＝『利益線』である朝鮮半島」</div>`},
+{id:'p1853',c:'jp',h:`<span class="kicker">⏪ 序章　時間をさかのぼる（2）</span><div class="y">1853</div><div class="tt">黒船がやってきた</div><p>アメリカのペリーが、4せきの「{黒船|くろふね}」で{浦賀|うらが}（神奈川県）の沖にあらわれ、日本に「国を開け」とせまりました。日本中が大さわぎになりました。</p><p>でも、日本の人たちが外国をこわがったのには、もっと前のできごとがあったのです。さらにさかのぼろう。</p><div class="src">出典：マネーフォワード「なぜ日本は経済大国になれたのか（前編）」、名古屋大学附属図書館「幕末・維新期の対外関係略年表」</div>`},
+{id:'p1840',c:'red',h:`<span class="kicker">⏪ 序章　時間をさかのぼる（3）</span><div class="y">1840<small>〜1842</small></div><div class="tt">アヘン戦争</div><p>イギリスと清（いまの中国）の戦争です。清はぼろぼろに負け、1842年、<b>{香港|ほんこん}</b>をイギリスにわたし、たくさんのお金をはらわされました（{南京|なんきん}条約）。</p><p>日本にとって中国は、ずっと文化や技術を学んできた先生のような国でした。その中国が、あっという間に負けた――。日本の人たちは<b>ふるえあがりました</b>。「次は日本かもしれない」。</p><p>では、そもそも、なぜこの戦争は起きたのでしょう？</p><div class="src">出典：国立公文書館 デジタル展示「激動幕末 ―開国の衝撃―」、マネーフォワード「なぜ日本は経済大国になれたのか（前編）」、名古屋大学附属図書館「幕末・維新期の対外関係略年表」</div>`},
+{id:'popium',c:'red',h:`<span class="kicker">⏪ 序章　いちばん古いページ</span><div class="y">1830<small>年代</small></div><div class="tt">イギリスが売った「アヘン」</div><p>イギリスの人たちは、中国のお茶が大好き。たくさん買うので、お金（銀）がどんどん中国へ出ていきました。</p><p>そこでイギリスは、植民地にしたインドで作らせた<b>アヘン</b>を、中国に<b>こっそり売りこみました</b>（{密輸|みつゆ}）。アヘンは、ケシから作る<b>{麻薬|まやく}</b>。一度すうとやめられなくなり、体も心もこわれていきます。中国では中毒の人が大ぜい出ました。</p><p>清の役人・{林則徐|りんそくじょ}が、アヘンを取り上げて処分すると、イギリスはそれを理由に戦争をしかけました。</p><div class="care"><b>⚖️ かんがえてみよう</b><p>麻薬を売って、取りしまられたら戦争。このやり方を、きみはどう思う？<br>このあと、<b>アヘンは満州の話にもう一度出てきます</b>。おぼえておいてね。</p></div><div class="src">出典：小学館HugKum「アヘン戦争の原因と結果とは？」、平尾雅規（河合塾講師）解説、幻冬舎ゴールドオンライン</div>`},
+{id:'pturn',c:'sea',h:`<span class="kicker">⏩ ここから時代を進もう</span><h2>こわかった日本は、どうしたか</h2><p>アヘン戦争（1840年）→ 黒船（1853年）。「外国に{支配|しはい}されたくない」。日本は急いで国を強くし、やがて「日本を守るため」と言って、となりの朝鮮へ手をのばしていきます（1890年の利益線）。</p><div class="q"><b>🤔 かんがえてみよう</b><p>「こわいから、自分を守る」。それが、いつのまにか「ほかの国を思いどおりにする」に変わってしまうのは、どうしてだろう？</p></div><p>では、日清戦争の前へ、時代を進めていこう。</p>`}
+];
 const QS=['',
 '戦争に勝つと、何が手に入るんだろう。そして、何を失うんだろう？',
 '村の暮らしが苦しくなったとき、人はどんな道を選ぶだろう？',
@@ -171,7 +180,9 @@ SL.push({ch:0,c:'sea',h:`<span class="kicker">紙芝居（かみしばい）版<
 <div class="lead">むかし、日本からたくさんの人が<b>{満州|まんしゅう}</b>（いまの中国の東北部）へわたりました。<br>なぜ行ったの？ そのとき新聞は何を書いたの？ 一枚ずつ、めくってみよう。</div>
 <div class="how"><b>👆 読みかた</b><p>「めくる」を押すか、画面を左へスワイプ。上の見出しから、読みたい時代へとべます。自分のペースでどうぞ。</p></div>
 <div class="care"><b>🌱 さいしょに</b><p>人が亡くなる、つらい場面も出てきます。苦しくなったら、休んでだいじょうぶ。感じたことを、だれかに話してみてね。</p></div>
+<p style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px"><a class="btn" href="#" data-go="p1890">⏪ 時間をさかのぼる（序章へ）</a><a class="btn alt" href="#" data-go="ch1">▶ 日清戦争の前から読む</a></p>
 <div class="keys" style="margin-top:12px"><span style="--c:var(--jp)">日本</span><span style="--c:var(--mc)">満州・大陸</span><span style="--c:var(--sea)">新聞</span><span style="--c:#4a4a4a">新聞が軍の側へ</span><span style="--c:var(--red)">いのち</span></div>`});
+PRE.forEach(p=>SL.push({ch:9,id:p.id,c:p.c,h:p.h}));
 ERAS.forEach((e,i)=>{ if(i===0)return;
   SL.push({ch:i,c:'sea',h:e.intro.replace(/<span class="kicker">(\d+)<\/span>/,'<span class="kicker">第$1章</span>')+`<div class="q"><b>🤔 かんがえてみよう</b><p>${QS[i]}</p></div>`});
   e.ev.forEach(v=>SL.push({ch:i,c:v.c,h:`<div class="y">${v.y}<small>${v.m||''}</small></div><span class="tag">${TAG[v.c]}</span><div class="tt">${v.t}</div><p>${v.d}</p>${v.s?`<div class="src">出典：${v.s}</div>`:''}`}));
@@ -182,9 +193,10 @@ SL.push({ch:8,c:'red',h:`<span class="kicker">さいごの1まい</span><h2>「�
 <p>正しい答えは、ひとつではありません。考えつづけることが、だいじです。</p>
 <p><a href="../map/">紙芝居・地図へ →</a></p>
 ${ERAS[7].tail||''}`});
-const NAMES=['表紙','〜1905','〜1930','1931〜32','1933〜36','1937〜44','1945','1946〜','さいごに'];
+const NAMES=['表紙','1876〜1905','〜1930','1931〜32','1933〜36','1937〜44','1945','1946〜','さいごに','⏪ 序章'];
+const ORDER=[0,9,1,2,3,4,5,6,7,8];
 const chips=document.getElementById('chips');
-NAMES.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>go(SL.findIndex(s=>s.ch===i));chips.appendChild(b)});
+ORDER.forEach(i=>{const b=document.createElement('button');b.textContent=NAMES[i];b.dataset.ch=i;b.onclick=()=>go(SL.findIndex(s=>s.ch===i));chips.appendChild(b)});
 let cur=0;
 function go(i,back){
   cur=Math.max(0,Math.min(SL.length-1,i));
@@ -194,10 +206,11 @@ function go(i,back){
   document.getElementById('bar').style.width=((cur+1)/SL.length*100)+'%';
   document.getElementById('prev').disabled=cur===0;
   const nx=document.getElementById('next'); nx.disabled=cur===SL.length-1; nx.textContent=cur===SL.length-1?'おわり':'めくる →';
-  [...chips.children].forEach((b,k)=>{b.className=k===s.ch?'on':''; if(k===s.ch)b.scrollIntoView({inline:'center',block:'nearest'})});
+  [...chips.children].forEach(b=>{const k=+b.dataset.ch;b.className=k===s.ch?'on':''; if(k===s.ch)b.scrollIntoView({inline:'center',block:'nearest'})});
   window.scrollTo(0,0);
   history.replaceState(null,'','#'+cur);
 }
+document.getElementById('main').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const t=a.dataset.go;const i=t==='ch1'?SL.findIndex(x=>x.ch===1):SL.findIndex(x=>x.id===t);if(i>=0)go(i,i<cur)});
 document.getElementById('prev').onclick=()=>go(cur-1,true);
 document.getElementById('next').onclick=()=>go(cur+1);
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1,true)});
