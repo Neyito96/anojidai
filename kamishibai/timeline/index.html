@@ -108,6 +108,7 @@ a{color:var(--sea2)}
 <label><input type="radio" name="vm" value="voice" checked> 🎙 声でめくる（「つぎ」「もどる」「1番」など）</label>
 <label><input type="radio" name="vm" value="auto"> ⏩ 自動でめくる（聞くだけ）</label>
 <label>読む速さ <input type="range" id="vrate" min="0.7" max="1.4" step="0.1" value="1"></label>
+<div class="vhelp" style="background:#FCE9E4">📱 iPhoneは<b>消音（マナーモード）</b>だと音が出ません。本体横のスイッチをオフにしてください。<br><button class="btn alt" id="vtest" style="margin-top:6px">🔊 音のテスト</button></div>
 <div class="vhelp">声のことば：「つぎ」「もどる」「もう一回」「ストップ」／クイズは「1番」「2番」「A」「B」や、答えのことば</div>
 <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="vstart">▶ はじめる</button><button class="btn alt" id="vclose">とじる</button></p></div></div>
 <script>
@@ -323,9 +324,9 @@ if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pick
 function cleanText(el){const c=el.cloneNode(true);c.querySelectorAll('rt,.src,.hint,.no,.retbar,button,svg,.kicker').forEach(x=>x.remove());
  return c.innerText.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}⏪⏩⭐]/gu,'').replace(/\s+/g,' ').trim()}
 function say(text,cb){if(!('speechSynthesis' in window)){cb&&cb();return}
- const tk=++V.tok;speechSynthesis.cancel();const parts=(text.match(/[^。！？!?]+[。！？!?]?/g)||[text]).filter(x=>x.trim());let k=0;
+ const tk=++V.tok;if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const parts=(text.match(/[^。！？!?]+[。！？!?]?/g)||[text]).filter(x=>x.trim());let k=0;
  const next=()=>{if(!V.on||tk!==V.tok)return;if(k>=parts.length){vStat('');cb&&cb();return}
-  const u=new SpeechSynthesisUtterance(parts[k++]);u.lang='ja-JP';u.rate=V.rate;if(V.voice)u.voice=V.voice;u.onend=next;u.onerror=next;speechSynthesis.speak(u)};
+  const u=new SpeechSynthesisUtterance(parts[k++]);u.lang='ja-JP';u.rate=V.rate;if(V.voice)u.voice=V.voice;u.onstart=()=>{V.started=true};u.onend=next;u.onerror=next;speechSynthesis.speak(u)};
  vStat('🔊 読んでいます…');next()}
 function vSpeakCurrent(){stopListen();const s=SL[cur];const card=document.querySelector('.card');if(!card)return;
  let text;
@@ -364,11 +365,12 @@ function handleVoice(alts){const s=SL[cur];
 function vAnswer(i){const s=SL[cur];V.hold=true;answer(i);V.hold=false;const st=QS_STATE[s.qid];
  if(st.done){const ok=/せいかい/.test(st.msg);say(ok?'せいかい！ 星がふえたよ。':st.msg.replace(/<[^>]+>/g,''),()=>vGo(cur+1))}
  else if(st.wrong){say('おしい！ 元のページを、いっしょに読もう。',()=>doReview())}}
-function vOn(){V.on=true;document.getElementById('vbtn').classList.add('on');document.getElementById('vbtn').textContent='🎧 ながら聞き中（とめる）';
+function vOn(){V.on=true;V.started=false;setTimeout(()=>{if(V.on&&!V.started)toast('音が出ないときは、消音（マナーモード）をオフにしてね')},4000);document.getElementById('vbtn').classList.add('on');document.getElementById('vbtn').textContent='🎧 ながら聞き中（とめる）';
  try{if('wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>V.wake=w).catch(()=>{})}catch(e){}
  vSpeakCurrent()}
 function vOff(){V.on=false;V.tok++;stopListen();try{speechSynthesis.cancel()}catch(e){}vStat('');const b=document.getElementById('vbtn');b.classList.remove('on');b.textContent='🎧 ながら聞き';try{V.wake&&V.wake.release()}catch(e){}V.wake=null}
 document.getElementById('vbtn').onclick=()=>{if(V.on){vOff();return}if(!('speechSynthesis' in window)){toast('このブラウザは読み上げに対応していません');return}document.getElementById('vpanel').hidden=false};
+document.getElementById('vtest').onclick=()=>{try{const u=new SpeechSynthesisUtterance('こんにちは。音が聞こえたら、はじめるを押してね。');u.lang='ja-JP';if(V.voice)u.voice=V.voice;u.onstart=()=>toast('🔊 再生中');speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking)toast('音が出ないときは消音モードをオフにしてね')},2500)}catch(e){toast('このブラウザは読み上げに未対応です')}};
 document.getElementById('vclose').onclick=()=>{document.getElementById('vpanel').hidden=true};
 document.getElementById('vstart').onclick=()=>{V.mode=document.querySelector('input[name=vm]:checked').value;V.rate=+document.getElementById('vrate').value;if(V.mode==='voice'&&!SR){toast('このブラウザは音声操作に未対応。自動でめくるにします');V.mode='auto'}document.getElementById('vpanel').hidden=true;vOn()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&V.on&&'wakeLock' in navigator)navigator.wakeLock.request('screen').then(w=>V.wake=w).catch(()=>{})});
