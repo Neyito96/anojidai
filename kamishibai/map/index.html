@@ -305,15 +305,15 @@ dots.innerHTML=STEPS.map((s,i)=>`<button type="button" data-i="${i}">${s.label}<
 let cur=0, chart=null;
 
 function L(coords,name){return {coords:coords,name:name||''}}
-function lines(id,data,color,width,curv,effect){return {id:id,type:'lines',coordinateSystem:'geo',zlevel:2,effect:{show:!!effect,period:effect||4,symbol:'arrow',symbolSize:Math.max(6,width*3),trailLength:0.15,color:color},lineStyle:{color:color,width:width,opacity:0.85,curveness:curv},data:data}}
+function lines(id,data,color,width,curv,effect){return {id:id,type:'lines',coordinateSystem:'geo',z:12,effect:{show:!!effect,period:effect||4,symbol:'arrow',symbolSize:Math.max(6,width*3),trailLength:0.15,color:color},lineStyle:{color:color,width:width,opacity:0.85,curveness:curv},data:data}}
 function RICH(){const f=window.innerWidth<600?10:12;return {r:{fontSize:f-3,color:'#F2E6CF',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:f},n:{fontSize:f,color:'#fff',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:f+3}}}
 function rubyFmt(p){const r=(p.data&&p.data.ruby)||RUBY[p.name];return r?'{r|'+r+'}\n{n|'+p.name+'}':'{n|'+p.name+'}'}
-function pts(id,data,color,size,label,z){return {id:id,type:'scatter',coordinateSystem:'geo',zlevel:z||3,symbolSize:size,itemStyle:{color:color,borderColor:'#fff',borderWidth:0.6},label:{show:!!label,formatter:rubyFmt,position:'right',rich:RICH()},data:data}}
+function pts(id,data,color,size,label,z){return {id:id,type:'scatter',coordinateSystem:'geo',z:10+(z||3),symbolSize:size,itemStyle:{color:color,borderColor:'#fff',borderWidth:0.6},label:{show:!!label,formatter:rubyFmt,position:'right',rich:RICH()},data:data}}
 
 function seriesFor(key){
  const on=k=>k.includes(key);
  const S=[];
- S.push({id:'manchu',type:'custom',coordinateSystem:'geo',zlevel:1,silent:true,renderItem:function(params,api){return {type:'polygon',shape:{points:MANCHU.map(p=>api.coord(p))},style:{fill:'rgba(154,107,63,0.62)',stroke:'#E7D3B5',lineWidth:1}}},data:[[0,0]]});
+ S.push({id:'manchu',type:'custom',coordinateSystem:'geo',z:11,silent:true,renderItem:function(params,api){return {type:'polygon',shape:{points:MANCHU.map(p=>api.coord(p))},style:{fill:'rgba(154,107,63,0.62)',stroke:'#E7D3B5',lineWidth:1}}},data:[[0,0]]});
  S.push(pts('cities',[{name:'ハルビン',value:P.harbin},{name:'新京（長春）',value:P.shinkyo},{name:'奉天',value:P.hoten},{name:'佳木斯',value:P.jamusu},{name:'牡丹江',value:P.botanko}],'#fff',5,on(['spread','soviet','flight','route']),4));
  S.push(pts('nakagawa',on(['start','nakagawa','nagano','route'])?[{name:'中川村（旧南向村・片桐村）',value:P.nakagawa,label:{position:'bottom'}}]:[],GOLD,14,true,5));
  // origins aggregated
@@ -323,18 +323,18 @@ function seriesFor(key){
  S.push(lines('route2',on(['route'])?[L([P.nagano,P.uchihara],'内原訓練所'),L([P.uchihara,P.niigata])]:[],'#9BD3A8',1.6,0.3,6));
  S.push(pts('ports',on(['route'])?[{name:'県庁（長野）',value:P.nagano,label:{position:'top'}},{name:'敦賀港',value:P.tsuruga,label:{position:'left'}},{name:'新潟港',value:P.niigata},{name:'下関',value:P.shimonoseki,label:{position:'bottom'}},{name:'内原訓練所',value:P.uchihara,label:{position:'bottom'}},{name:'朝鮮北部の港',value:P.rajin},{name:'大連',value:P.dairen}]:[],'#fff',6,true,4));
  const railOn=on(['route','rail','spread','soviet','flight','return']);
- S.push({id:'railM',type:'lines',coordinateSystem:'geo',polyline:true,zlevel:1,silent:true,lineStyle:{color:'#3A2414',width:3,opacity:0.9},data:railOn?RAIL_M.map(r=>({coords:r.map(k=>ST[k])})):[]});
- S.push({id:'railO',type:'lines',coordinateSystem:'geo',polyline:true,zlevel:1,silent:true,lineStyle:{color:'#E7D3B5',width:1.6,type:'dashed',opacity:0.85},data:railOn?RAIL_O.map(r=>({coords:r.map(k=>ST[k])})):[]});
- S.push({id:'railLbl',type:'scatter',coordinateSystem:'geo',zlevel:4,symbolSize:1,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',position:'inside',fontSize:(window.innerWidth<600?10:12),fontWeight:'bold'},data:on(['rail'])?RAIL_LBL.map(r=>({name:r[0],value:[r[1],r[2]],label:r[3]?{color:'#fff',backgroundColor:'#3A2414',padding:[2,5],borderRadius:3}:{color:'#3A2414',backgroundColor:'rgba(247,245,239,.9)',padding:[2,5],borderRadius:3}})):[]});
+ S.push({id:'railM',type:'lines',coordinateSystem:'geo',polyline:true,z:11,silent:true,lineStyle:{color:'#3A2414',width:3,opacity:0.9},data:railOn?RAIL_M.map(r=>({coords:r.map(k=>ST[k])})):[]});
+ S.push({id:'railO',type:'lines',coordinateSystem:'geo',polyline:true,z:11,silent:true,lineStyle:{color:'#E7D3B5',width:1.6,type:'dashed',opacity:0.85},data:railOn?RAIL_O.map(r=>({coords:r.map(k=>ST[k])})):[]});
+ S.push({id:'railLbl',type:'scatter',coordinateSystem:'geo',z:14,symbolSize:1,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',position:'inside',fontSize:(window.innerWidth<600?10:12),fontWeight:'bold'},data:on(['rail'])?RAIL_LBL.map(r=>({name:r[0],value:[r[1],r[2]],label:r[3]?{color:'#fff',backgroundColor:'#3A2414',padding:[2,5],borderRadius:3}:{color:'#3A2414',backgroundColor:'rgba(247,245,239,.9)',padding:[2,5],borderRadius:3}})):[]});
  S.push(pts('stations',on(['rail'])?STN.map(t=>({name:t[0],ruby:t[1],value:ST[t[2]]})):[],'#fff',6,true,4));
- S.push({id:'nkcol',type:'scatter',coordinateSystem:'geo',zlevel:4,symbolSize:function(v){return Math.max(12,Math.sqrt(v[2])*0.75+6)},itemStyle:{color:'rgba(0,0,0,0)',borderColor:'#F2C14E',borderWidth:2.5},label:{show:true,position:'right',formatter:rubyFmt,rich:RICH()},data:on(['spread'])?K.filter(k=>NKCOL[k.n]).map(k=>({name:k.name,ruby:KRUBY[k.n]||'',value:[k.lon,k.lat,k.zaiseki],k:k})):[]});
+ S.push({id:'nkcol',type:'scatter',coordinateSystem:'geo',z:14,symbolSize:function(v){return Math.max(12,Math.sqrt(v[2])*0.75+6)},itemStyle:{color:'rgba(0,0,0,0)',borderColor:'#F2C14E',borderWidth:2.5},label:{show:true,position:'right',formatter:rubyFmt,rich:RICH()},data:on(['spread'])?K.filter(k=>NKCOL[k.n]).map(k=>({name:k.name,ruby:KRUBY[k.n]||'',value:[k.lon,k.lat,k.zaiseki],k:k})):[]});
  S.push(lines('spreadL',on(['spread'])?K.map(k=>L([[k.olon,k.olat],[k.lon,k.lat]])):[],'rgba(242,193,78,0.35)',0.7,0.25,0));
- S.push({id:'kaitaku',type:'scatter',coordinateSystem:'geo',zlevel:3,data:on(['spread','soviet'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.zaiseki],k:k})):[],symbolSize:function(v){return Math.max(5,Math.sqrt(v[2])*0.75)},itemStyle:{color:'rgba(247,245,239,0.9)',borderColor:'#5b3f22',borderWidth:1}});
- S.push({id:'deaths',type:'scatter',coordinateSystem:'geo',zlevel:3,data:on(['flight'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.shibo],k:k})):[],symbolSize:function(v){return Math.max(4,Math.sqrt(v[2])*0.85)},itemStyle:{color:'rgba(192,38,27,0.75)',borderColor:'#fff',borderWidth:0.5}});
+ S.push({id:'kaitaku',type:'scatter',coordinateSystem:'geo',z:13,data:on(['spread','soviet'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.zaiseki],k:k})):[],symbolSize:function(v){return Math.max(5,Math.sqrt(v[2])*0.75)},itemStyle:{color:'rgba(247,245,239,0.9)',borderColor:'#5b3f22',borderWidth:1}});
+ S.push({id:'deaths',type:'scatter',coordinateSystem:'geo',z:13,data:on(['flight'])?K.map(k=>({name:k.n+'. '+k.name,value:[k.lon,k.lat,k.shibo],k:k})):[],symbolSize:function(v){return Math.max(4,Math.sqrt(v[2])*0.85)},itemStyle:{color:'rgba(192,38,27,0.75)',borderColor:'#fff',borderWidth:0.5}});
  S.push(lines('sovietL',on(['soviet'])?[L([[116.5,49.8],[122.3,46.2]],'西から'),L([[127.6,50.6],[127.0,47.6]],'北から'),L([[135.0,48.5],[130.6,46.9]],'北東から'),L([[132.4,44.3],[129.9,44.6]],'東から'),L([[131.9,43.1],[130.0,43.0]],'東から')]:[],RED,4,0.1,3));
  S.push(lines('flightL',on(['flight'])?[L([[131.2,46.9],P.harbin]),L([[132.5,45.6],P.botanko]),L([P.botanko,P.harbin]),L([P.harbin,P.shinkyo]),L([P.shinkyo,P.hoten]),L([[124.3,48.6],P.harbin])]:[],'#F0E2C8',1.6,0.15,6));
  const small=window.innerWidth<760;
- S.push({id:'camps',type:'scatter',coordinateSystem:'geo',zlevel:4,itemStyle:{color:RED,borderColor:'#fff',borderWidth:0.8},
+ S.push({id:'camps',type:'scatter',coordinateSystem:'geo',z:14,itemStyle:{color:RED,borderColor:'#fff',borderWidth:0.8},
   symbolSize:function(v){return v[2]?Math.max(14,Math.sqrt(v[2])/4.5):7},
   data:on(['siberia'])?CAMPS.map(c=>{const n=CAMPN[c[0]];const show=!!n||!small||CAMPMAJOR.includes(c[0]);return {name:c[0],value:[c[1],c[2],n?n[3]:0],camp:n||null,label:{show:show,position:'right',formatter:function(p){const m=p.data.camp;return '{n|'+p.name+'}'+(m?'\n{c|'+m[0]+'}'+(m[1]?'\n{s|'+m[1]+'}':'')+'\n{s|'+m[2]+'}':'')},rich:{n:{fontSize:small?10:12,color:'#fff',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:small?13:15},c:{fontSize:small?13:15,fontWeight:'bold',color:'#FFE3DF',textBorderColor:'rgba(120,20,12,.95)',textBorderWidth:3,lineHeight:small?16:19},s:{fontSize:small?9:10,color:'#F2E6CF',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:small?12:13}}}}}):[]});
  S.push(lines('campsL',on(['siberia'])?CAMPS.map(c=>L([P.harbin,[c[1],c[2]]])):[],'rgba(240,226,200,0.8)',1.2,0.2,7));
@@ -389,6 +389,7 @@ else{
  const ro=new ResizeObserver(()=>{chart.resize()}); ro.observe(el);
 window.addEventListener('wheel',e=>{if(e.ctrlKey&&!e.target.closest('#map'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
+ const refit=()=>{try{chart.resize();const o=chart.getOption();chart.setOption({geo:{center:o.geo[0].center,zoom:o.geo[0].zoom}})}catch(e){}};document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(refit,60)});window.addEventListener('pageshow',()=>setTimeout(refit,60));
  window.addEventListener('resize',()=>{chart.resize(); document.documentElement.scrollLeft=0; document.body.scrollLeft=0;});
 }
 render();
