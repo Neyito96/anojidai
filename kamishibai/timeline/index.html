@@ -109,9 +109,18 @@ body.playing nav button{display:none}
 #tyear{position:absolute;left:100%;top:4px;margin-left:2px;font-size:11px;font-weight:700;background:#FFD970;color:#5a4300;border-radius:8px;padding:0 6px;white-space:nowrap}
 .tdir{position:absolute;right:0;top:0;font-size:11px;font-weight:700;color:#FFD970}
 #num{display:none!important}
+.minibox{max-width:720px;margin:12px auto 0;padding:0 30px}
+.minibox[hidden]{display:none}
+.minihead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--sea2);margin-bottom:4px;flex-wrap:wrap}
+.minibtn{font:700 12px "Zen Maru Gothic",sans-serif;border:0;border-radius:14px;padding:3px 10px;background:#E7F0F8;color:var(--sea2);cursor:pointer;margin-left:4px}
+#mini{height:170px;border-radius:18px;overflow:hidden;background:#A9D3EC;box-shadow:0 2px 0 #e2d3b4}
+.minibox.closed #mini{display:none}
+@media(min-width:900px){.minibox{padding:0 14px}}
 a{color:var(--sea2)}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
 </head>
 <body>
 <header>
@@ -120,6 +129,7 @@ a{color:var(--sea2)}
   <div class="pbar" id="pbar"><span id="pts">⭐ 0</span><div class="track"><i id="pfill"></i></div><span id="pmax" style="font-size:12px;opacity:.8"></span></div><div class="chips" id="chips"></div>
   <div class="tbar" id="tbar"><div class="tline"></div><div id="tticks"></div><div class="tchar" id="tchar"><svg viewBox="0 0 40 44" width="30" height="33" aria-hidden="true"><ellipse cx="20" cy="41" rx="10" ry="2.5" fill="#00000030"/><rect x="11" y="24" width="18" height="14" rx="7" fill="#4E9A6A"/><circle cx="20" cy="16" r="11" fill="#FFE2B8"/><path d="M8 13 Q20 0 32 13 Z" fill="#C08A5B"/><rect x="6" y="12" width="28" height="3" rx="1.5" fill="#9A6B3F"/><circle cx="16" cy="18" r="1.6" fill="#3b3a36"/><circle cx="24" cy="18" r="1.6" fill="#3b3a36"/><path d="M16 22 Q20 25 24 22" stroke="#3b3a36" stroke-width="1.5" fill="none" stroke-linecap="round"/><rect x="26" y="26" width="7" height="9" rx="2" fill="#FFD970"/></svg><span id="tyear"></span></div><span class="tdir" id="tdir"></span></div>
 </header>
+<div class="minibox" id="minibox" hidden><div class="minihead"><span id="mininame"></span><span><button id="minipop" class="minibtn">🗺 地図を別タブで開く（連動）</button><button id="minitog" class="minibtn">かくす</button></span></div><div id="mini"></div></div>
 <main id="main"></main>
 <nav>
   <button id="prev" aria-label="前のページ"><svg viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 Q9 12 15 19"/></svg></button>
@@ -163,15 +173,14 @@ const ERAS=[
 {y:'1894',m:'7月〜1895',t:'{日清|にっしん}戦争',c:'jp',d:'<b>どうして始まったの？（ここまでのまとめ）</b><br>① 日本と清が、となりの国・朝鮮を取り合っていた。<br>② 朝鮮で農民が立ち上がり、清も日本も兵隊を送った。<br>③ 仲直りしたあとも、どちらの兵隊も帰らず、ついに戦いになった。<br>→ だから戦場は、朝鮮とそのまわりの海でした。翌1895年に日本が勝ちました。<br><br><div class="w" style="background:#E6F3EA;border-radius:16px;padding:12px 16px"><b>📖 「日清戦争」と「日中戦争」、なにがちがう？</b><p><b>日清戦争</b>（1894〜95年）：相手は「清」。清は、そのころ中国を治めていた<b>王さまの国（王朝）の名前</b>です。<br>清は1912年にたおれ、中国は「<b>中華民国</b>」という国になりました。<br><b>日中戦争</b>（1937〜45年）：相手は中華民国。「中国との戦争」なので日中戦争とよびます。<br>どちらも相手は中国ですが、<b>40年以上はなれた、べつの戦争</b>です。</p></div>',s:'国立公文書館 学習資料「日清戦争」、世界史の窓「日清戦争」「日中戦争」'},
 {y:'1895',m:'4月',t:'勝ったのに、返すことに（{三国干渉|さんごくかんしょう}）',c:'mc',d:'日本は戦争に勝ち、清から{遼東|りょうとう}半島などをもらう約束をしました（{下関|しものせき}条約）。ところが、わずか6日後、ロシア・ドイツ・フランスの3つの国が「返しなさい」と言ってきました。<br><br><b>なぜ「返しなさい」と言ったの？</b><br>表向きの理由は「日本がこの半島を持つと、清の都（北京）や朝鮮があぶなくなり、東アジアの平和がこわれる」。<br>でも本当は、<b>ロシアがこの半島をほしかった</b>のです。ロシアは南へ勢力を広げたいと考えていて、日本がじゃまでした。フランスはロシアの仲間、ドイツは「ロシアの目をヨーロッパからそらしたい」という思わくで加わりました。<br><br><b>なぜ日本は言うことを聞いたの？</b><br>3つの大国が相手で、ロシアとドイツは軍艦を動かして見せつけました。戦争を終えたばかりの日本に、戦い続ける力はありません。断れば、せっかくの条約までだめになるかもしれない――。日本はお金（3000万両）とひきかえに、半島を返しました。<br><br>その3年後、旅順・大連はなんと<b>ロシアが借りる</b>ことに。日本の人たちはくやしがり、「いつかロシアと…」という気持ちが、10年後の日露戦争へつながっていきました。',s:'世界史の窓「三国干渉」、ほんシェルジュ「5分でわかる三国干渉」、福井県文書館 学校向けアーカイブズガイド、三重大学 紀要論文（三国干渉と黄禍論）'},
 {y:'1904',t:'{日露|にちろ}戦争',c:'jp',d:'日本とロシアの戦争。満州が戦場になりました。'},
-{y:'1905',t:'ポーツマス{条約|じょうやく}',c:'mc',d:'日露戦争の{講和|こうわ}（仲直り）の約束。日本はロシアから、{長春|ちょうしゅん}〜{旅順|りょじゅん}の鉄道などを受けつぎました。',s:'国立公文書館「満州ノ経営ニ付報告ノ件」解説'}
+{y:'1905',t:'ポーツマス{条約|じょうやく}',c:'mc',d:'<b>ポーツマスってどこ？</b> アメリカの東海岸にある港町です。アメリカの大統領セオドア・ルーズベルトが仲立ちをして、日本とロシアの代表がここで話し合いました。<br>日露戦争の{講和|こうわ}（仲直り）の約束。日本はロシアから、{長春|ちょうしゅん}〜{旅順|りょじゅん}の鉄道などを受けつぎました。',s:'国立公文書館「満州ノ経営ニ付報告ノ件」解説'}
 ]},
 
-{era:'1906〜1930 満鉄と、苦しい村',intro:`<span class="kicker">02</span><h2>満鉄ができ、村は不景気に</h2><div class="lead">満州では大きな会社「満鉄」が鉄道や町をつくりました。いっぽう日本の村は、生活が苦しくなっていきます。</div>`,ev:[
+{era:'1906〜1930 満鉄と、苦しい村',intro:`<span class="kicker">02</span><h2>満鉄ができ、村は不景気に</h2><div class="lead">満州では大きな会社「満鉄」が鉄道や町をつくりました。いっぽう日本では、だんだん不景気になっていきます。<br><b>町（都会）</b>では工場の仕事がへり、<b>村（全国の農村）</b>では作物の値段が下がって、暮らしが苦しくなりました。とくに{蚕|かいこ}を育てていた<b>長野県の村々</b>（中川村もそのひとつ）は、大きな打撃をうけます。</div>`,ev:[
 {y:'1906',t:'{満鉄|まんてつ}（{南満州鉄道株式会社|みなみまんしゅうてつどうかぶしきがいしゃ}）ができる',c:'mc',d:'「満鉄」は南満州鉄道株式会社の{略|りゃく}した呼び名で、同じ会社です。国とお金持ちが一緒にお金を出した会社で、鉄道のほか{炭鉱|たんこう}・港・町づくりもしました。',s:'社史「南満洲鉄道の歴史」、山口県文書館 史料解説'},
 {y:'1910',t:'{帝国在郷軍人会|ていこくざいごうぐんじんかい}ができる',c:'jp',d:'兵隊をやめて村や町にもどった人たち（{在郷軍人|ざいごうぐんじん}）の会。「軍隊と国民をつなぐ役」として、軍の考えを広める役目も期待されました。のちに会員は約300万と言われました。',s:'国立歴史民俗博物館研究報告 第126集（2006）、『鍬を握る』'},
 {y:'1923',t:'{関東大震災|かんとうだいしんさい}',c:'jp',d:'東京や横浜を大きな地震がおそいました。'},
-{y:'1929〜30',t:'世界の不景気と{昭和恐慌|しょうわきょうこう}',c:'jp',d:'アメリカから始まった不景気が日本にも来ました。{生糸|きいと}の値段が下がり、{蚕|かいこ}を育てていた長野県の村々はとても苦しくなりました。'}
-]},
+{y:'1929〜30',t:'世界の不景気と{昭和恐慌|しょうわきょうこう}',c:'jp',d:'アメリカから始まった不景気が、1930年に日本にもやってきました。<br><b>町（都会）では</b>：物が売れず、工場や鉱山の仕事がへって、仕事をなくす人（{失業者|しつぎょうしゃ}）がふえました。<br><b>村（農村）では</b>：お米の値段が1年あまりで4割以上も下がりました。<br><b>長野県では</b>：県の経済の7割が、蚕を育てる{養蚕|ようさん}と生糸づくり。その生糸の多くはアメリカに売られていたので、アメリカの不景気で売れなくなり、まゆや生糸の値段が大きく下がりました。<br><br>中川村の南向村も蚕の村でした。このあと「満州へ行けば広い土地がもらえる」という国の呼びかけが、村に入ってきます。',s:'北原朗「昭和農業恐慌と長野県の産業組合」（日本大学大学院総合社会情報研究科紀要）、武田晴人「現代日本経済史」講義資料（東京大学）、徳永「満州開拓の経過と長野県からの開拓民」（長野県立歴史館研究紀要8号）'},
 
 {era:'1931〜1932 満州事変と新聞',intro:`<span class="kicker">03</span><h2>線路の爆発、そして新聞が変わった</h2><div class="lead">満州で鉄道の線路が{爆破|ばくは}されました。じつは日本の軍が自分でやったことでした。それまで軍に{厳|きび}しかった新聞も、このころから軍を{応援|おうえん}するようになります。</div>`,ev:[
 {y:'1931',m:'9月18日',t:'{柳条湖|りゅうじょうこ}事件 → {満州事変|まんしゅうじへん}',c:'mc',d:'{奉天|ほうてん}（いまの{瀋陽|しんよう}）の近くで、満鉄の線路が爆発。日本の{関東軍|かんとうぐん}がやったのに、中国兵のしわざに見せかけました。<b class="red">多くの国民は、戦争が終わるまでこの本当のことを知りませんでした。</b>',s:'徳山喜雄（立正大学）論文、佐藤（日本大学）論文'},
@@ -334,6 +343,7 @@ function go(i,back){ if(V&&V.on){stopListen()}
   const nx=document.getElementById('next'); nx.disabled=cur===SL.length-1||(s.quiz&&!(QS_STATE[s.qid]||{}).done); nx.classList.toggle('hintpulse',cur<3);
   [...chips.children].forEach(b=>{const k=+b.dataset.ch;b.className=k===s.ch?'on':''; if(k===s.ch)b.scrollIntoView({inline:'center',block:'nearest'})});
   window.scrollTo(0,0);
+  if(typeof miniMap==='function'&&typeof PLACES!=='undefined')miniMap();
   if(typeof timeBar==='function'&&SL[0].yr!==undefined)timeBar();
   if(V.on){vUI();if(!V.hold&&!V.paused)vSpeakCurrent()}
   history.replaceState(null,'','#'+cur);
@@ -441,6 +451,36 @@ function timeBar(){const s=SL[cur],c=document.getElementById('tchar'),y=s.yr,d=d
  d.textContent=s.ch===9?'⏪ 時間をさかのぼり中':(LASTYR!=null&&y>LASTYR?'⏩ 時代を進み中':d.textContent);
  if(s.ch!==9&&y===LASTYR&&!d.textContent.includes('進み'))d.textContent='';
  LASTYR=y}
+
+// ===== 地図と連動：ページごとの場所 =====
+const PLACES=[
+['お茶と銀と','広州（中国）',113.26,23.13,4],['アヘン戦争</div>','南京（中国）',118.8,32.06,4],['黒船がやってきた','浦賀（神奈川県）',139.72,35.23,5],['日本を守る「線」','朝鮮半島',127.5,37.5,4],
+['お茶が大好きになった','ロンドン（イギリス）',-0.12,51.5,1.6],['軍隊を持った「会社」','コルカタ（インド）',88.36,22.57,2.6],
+['となりの国・','漢城（いまのソウル）',126.98,37.57,4.5],['農民たちが立ち上がった','全州（朝鮮南部）',127.15,35.82,4.5],['帰らなかった兵隊','漢城（いまのソウル）',126.98,37.57,4.5],
+['戦争</div><p><b>どうして始まったの','平壌・黄海（朝鮮）',125.75,39.03,4],['三国干渉','旅順（遼東半島）',121.25,38.8,4.5],['日露|にちろ}戦争','旅順・奉天（満州）',122.3,40.3,4],
+['ポーツマス','ポーツマス（アメリカ）',-70.76,43.07,1.4],['満鉄|まんてつ}（','大連（満州）',121.6,38.91,4],['帝国在郷軍人会','東京',139.69,35.69,5],['関東大震災','東京・横浜',139.69,35.6,5],
+['昭和恐慌','長野県',138.18,36.65,5],['柳条湖','奉天（いまの瀋陽）',123.43,41.8,4.5],['不買運動','大阪',135.5,34.69,5],['社説|しゃせつ}が軍','大阪',135.5,34.69,5],['慰問袋','大阪',135.5,34.69,5],
+['満州国|まんしゅうこく}」ができる','新京（いまの長春）',125.32,43.88,4],['またあらわれた','新京（いまの長春）',125.32,43.88,4],['満州国を認めなかった','ワシントン（アメリカ）',-77.04,38.9,1.4],
+['新聞が売れた','大阪',135.5,34.69,5],['五・一五|','東京',139.69,35.69,5],['試験移民','佳木斯（満州北部）',130.36,46.8,4],['共同宣言','東京',139.69,35.69,5],
+['二・四','長野県',138.18,36.65,5],['国際連盟','ジュネーブ（スイス）',6.14,46.2,1.6],['二・二六|','東京',139.69,35.69,5],['100万戸','東京',139.69,35.69,4],['第4次移民','長野駅',138.19,36.64,5],
+['盧溝橋','盧溝橋（北京の近く）',116.2,39.85,4.5],['満蒙開拓青少年義勇軍','内原訓練所（茨城県）',140.37,36.36,5],['分村特別指定村','南向村（いまの中川村）',137.95,35.65,5],
+['フランス領インドシナ','ハノイ（いまのベトナム）',105.85,21.03,3.5],['石油が止まった','ワシントン（アメリカ）',-77.04,38.9,1.4],['真珠湾','真珠湾（ハワイ）',-157.95,21.36,1.4],['歌や{標語','東京',139.69,35.69,5],['戦前いちばんの部数','大阪',135.5,34.69,5],
+['東京大空襲','東京',139.69,35.69,5],['沖縄|おきなわ}戦','沖縄',127.68,26.21,5],['原爆|げんばく}','広島・長崎',131.2,33.6,5],['ソ連が満州へ','満州北部',128,46,3.6],['戦争が終わる','東京',139.69,35.69,4],['国民と共に','東京',139.69,35.69,5],
+['引揚|ひきあ}げが始まる','葫蘆島（満州）',120.84,40.71,4],['戸籍|こせき}が消された','東京',139.69,35.69,4],['国交正常化','北京',116.4,39.9,4],['訪日調査','東京',139.69,35.69,4]];
+SL.forEach(x=>{if(x.quiz||!x.h)return;const p=PLACES.find(q=>x.h.includes(q[0]));if(p)x.place={name:p[1],lon:p[2],lat:p[3],zoom:p[4]}});
+for(let i=1;i<SL.length;i++){if(!SL[i].place&&SL[i].quiz)SL[i].place=SL[i-1].place}
+let MINI=null;const BC=('BroadcastChannel' in window)?new BroadcastChannel('anojidai-map'):null;
+function miniMap(){const s=SL[cur],box=document.getElementById('minibox');
+ if(!s.place||typeof echarts==='undefined'){box.hidden=true;return}
+ box.hidden=false;document.getElementById('mininame').textContent='📍 '+s.place.name;
+ if(BC)BC.postMessage({type:'place',...s.place});
+ if(box.classList.contains('closed'))return;
+ if(!MINI){MINI=echarts.init(document.getElementById('mini'));MINI.setOption({backgroundColor:'#A9D3EC',geo:{map:'world',roam:false,silent:true,itemStyle:{areaColor:'#F3E7CF',borderColor:'#C9B48A',borderWidth:.5}},series:[{id:'pin',type:'effectScatter',coordinateSystem:'geo',symbolSize:14,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:'{b}',fontFamily:'Zen Maru Gothic',fontWeight:'bold',color:'#3b3a36',backgroundColor:'#fffc',padding:[2,6],borderRadius:6},data:[]}]})}
+ MINI.setOption({geo:{center:[s.place.lon,s.place.lat],zoom:s.place.zoom},series:[{id:'pin',data:[{name:s.place.name.replace(/（.*）/,''),value:[s.place.lon,s.place.lat]}]}]});MINI.resize()}
+document.getElementById('minitog').onclick=()=>{const b=document.getElementById('minibox');b.classList.toggle('closed');document.getElementById('minitog').textContent=b.classList.contains('closed')?'地図を見る':'かくす';miniMap()};
+document.getElementById('minipop').onclick=()=>{window.open('../map/?sync=1','anojidai_map');setTimeout(miniMap,1500)};
+window.addEventListener('resize',()=>{MINI&&MINI.resize()});
+if(BC)BC.onmessage=e=>{if(e.data&&e.data.type==='hello')miniMap()};
 savePts();
 go(parseInt(location.hash.slice(1))||0);
 savePts();
