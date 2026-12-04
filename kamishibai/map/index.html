@@ -393,6 +393,13 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 }
 render();
 }
+
+// ===== 年表タブと連動（BroadcastChannel） =====
+(function(){if(!('BroadcastChannel' in window))return;const bc=new BroadcastChannel('anojidai-map');
+ bc.onmessage=e=>{const d=e.data;if(!d||d.type!=='place'||!chart)return;
+  chart.setOption({geo:{center:[d.lon,d.lat],zoom:Math.max(d.zoom*1.2,1.2)},series:[{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:[{name:d.name,value:[d.lon,d.lat]}]}]});
+  let t=document.getElementById('tlsyncbadge');if(!t){t=document.createElement('div');t.id='tlsyncbadge';t.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#D9534A;color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:4px 10px';document.body.appendChild(t)}t.textContent='🔗 年表と連動中：'+d.name};
+ bc.postMessage({type:'hello'});})();
 </script>
 </body>
 </html>
