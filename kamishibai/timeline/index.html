@@ -344,9 +344,11 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function vStat(t){document.getElementById('vstat').textContent=t||'';const ps=document.getElementById('pstat');if(ps)ps.textContent=t||''}
 function pickVoice(){const vs=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));V.voice=vs.find(v=>/Kyoko|Google|O-ren|Otoya/i.test(v.name))||vs[0]||null}
 if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function cleanText(el){const c=el.cloneNode(true);c.querySelectorAll('rt,.src,.hint,.no,.retbar,button,svg,.kicker').forEach(x=>x.remove());
+function cleanText(el){const c=el.cloneNode(true);c.querySelectorAll('ruby').forEach(r=>{const rt=r.querySelector('rt');r.replaceWith(document.createTextNode(rt?rt.textContent:r.textContent))});c.querySelectorAll('rt,.src,.hint,.no,.retbar,button,svg,.kicker').forEach(x=>x.remove());
  return c.innerText.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}⏪⏩⭐]/gu,'').replace(/\s+/g,' ').trim()}
-function say(text,cb){if(!('speechSynthesis' in window)){cb&&cb();return}
+const YOMI=[[/日清/g,'にっしん'],[/清(?!水)/g,'しん'],[/南向村/g,'みなかたむら'],[/南向/g,'みなかた'],[/満蒙/g,'まんもう'],[/葫蘆島/g,'ころとう'],[/盧溝橋/g,'ろこうきょう'],[/蒋介石/g,'しょうかいせき'],[/林則徐/g,'りんそくじょ'],[/二・四/g,'にーよん'],[/二・二六/g,'ににろく'],[/五・一五/g,'ごいちご'],[/敦賀/g,'つるが'],[/内原/g,'うちはら'],[/柳条湖/g,'りゅうじょうこ'],[/片桐/g,'かたぎり'],[/遼東/g,'りょうとう'],[/旅順/g,'りょじゅん'],[/甲午/g,'こうご'],[/援蒋/g,'えんしょう'],[/仏印/g,'ふついん']];
+function fixReading(t){YOMI.forEach(([re,k])=>{t=t.replace(re,k)});return t}
+function say(text,cb){text=fixReading(text);if(!('speechSynthesis' in window)){cb&&cb();return}
  const tk=++V.tok;if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();const parts=(text.match(/[^。！？!?]+[。！？!?]?/g)||[text]).filter(x=>x.trim());let k=0;
  const next=()=>{if(!V.on||tk!==V.tok)return;if(k>=parts.length){vStat('');cb&&cb();return}
   const u=new SpeechSynthesisUtterance(parts[k++]);u.lang='ja-JP';u.rate=V.rate;if(V.voice)u.voice=V.voice;u.onstart=()=>{V.started=true};u.onend=next;u.onerror=next;speechSynthesis.speak(u)};
