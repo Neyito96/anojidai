@@ -116,6 +116,16 @@ body.playing nav button{display:none}
 #mini{height:170px;border-radius:18px;overflow:hidden;background:#A9D3EC;box-shadow:0 2px 0 #e2d3b4}
 .minibox.closed #mini{display:none}
 @media(min-width:900px){.minibox{padding:0 14px}}
+.chips button.stamp:after{content:" ✅"}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.confetti span{position:absolute;top:-30px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+.flystar{position:fixed;z-index:31;font-size:34px;transition:transform .75s cubic-bezier(.5,-.3,.6,1),opacity .75s;pointer-events:none}
+.qmsg .tot{margin-top:6px;font-size:18px}
+.qmsg .nextb{font-size:14px;font-weight:500;margin:2px 0 4px}
+.qmsg .lvup{background:#FFD970;border-radius:12px;padding:6px 10px;margin:6px 0;animation:pop .6s}
+#pmax{font-size:12px!important;line-height:1.2;text-align:right;white-space:nowrap}
+#pmax small{opacity:.85;font-weight:500}
 a{color:var(--sea2)}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 </style>
@@ -301,8 +311,18 @@ const QZ={
 };
 let PTS=0; try{PTS=+localStorage.getItem('kami_pts')||0}catch(e){}
 const QS_STATE={}; let RET=null;
-const PMAX=Object.values(QZ).reduce((a,b)=>a+b.length*10,0);
-function savePts(pop){try{localStorage.setItem('kami_pts',PTS)}catch(e){} const el=document.getElementById('pts'); if(el)el.textContent='⭐ '+PTS; const f=document.getElementById('pfill'); if(f)f.style.width=Math.min(100,PTS/PMAX*100)+'%'; const m=document.getElementById('pmax'); if(m)m.textContent='/ '+PMAX; if(pop){const b=document.getElementById('pbar');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+const BADGES=[[0,'🌱 これから'],[20,'🥉 れきし みならい'],[60,'🥈 れきし たんけん家'],[100,'🏅 れきし はかせ'],[150,'👑 れきし めいじん'],[220,'🌟 れきし マスター']];
+function badgeInfo(){let k=0;BADGES.forEach((b,n)=>{if(PTS>=b[0])k=n});const cur=BADGES[k],nx=BADGES[k+1];return{name:cur[1],next:nx,pct:nx?((PTS-cur[0])/(nx[0]-cur[0])*100):100}}
+let DONE={};try{DONE=JSON.parse(localStorage.getItem('kami_done')||'{}')}catch(e){}
+function savePts(pop){try{localStorage.setItem('kami_pts',PTS);localStorage.setItem('kami_done',JSON.stringify(DONE))}catch(e){}
+ const b=badgeInfo();const el=document.getElementById('pts');if(el)el.textContent='⭐ '+PTS;
+ const f=document.getElementById('pfill');if(f)f.style.width=Math.min(100,b.pct)+'%';
+ const m=document.getElementById('pmax');if(m)m.innerHTML=b.name+(b.next?`<br><small>つぎまで あと${b.next[0]-PTS}</small>`:'');
+ stampChips();
+ if(pop){const pb=document.getElementById('pbar');pb.classList.remove('pop');void pb.offsetWidth;pb.classList.add('pop')}}
+function stampChips(){const ch=document.getElementById('chips');if(!ch)return;[...ch.children].forEach(btn=>{const c=+btn.dataset.ch;const qs=QZ[c];if(!qs)return;const all=qs.every((_,k)=>DONE[c+'-'+k]);btn.classList.toggle('stamp',all)})}
+function confetti(){const box=document.createElement('div');box.className='confetti';const em=['⭐','✨','🎉','🌟','💛'];for(let k=0;k<18;k++){const sp=document.createElement('span');sp.textContent=em[k%em.length];sp.style.left=(Math.random()*100)+'%';sp.style.animationDelay=(Math.random()*.3)+'s';sp.style.fontSize=(16+Math.random()*16)+'px';box.appendChild(sp)}document.body.appendChild(box);setTimeout(()=>box.remove(),1800)}
+function flyStar(){const from=document.querySelector('.qmsg')||document.querySelector('.card');const to=document.getElementById('pts');if(!from||!to){savePts(true);return}const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();const st=document.createElement('div');st.className='flystar';st.textContent='⭐';st.style.left=(a.left+a.width/2)+'px';st.style.top=(a.top+20)+'px';document.body.appendChild(st);requestAnimationFrame(()=>{st.style.transform=`translate(${b.left-a.left-a.width/2}px,${b.top-a.top-20}px) scale(.6)`;st.style.opacity='.3'});setTimeout(()=>{st.remove();savePts(true)},800)}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1600)}
 const NAMES=['表紙','1876〜1905','〜1930','1931〜32','1933〜36','1937〜44','1945','1946〜','さいごに','⏪ 序章'];
 const ORDER=[0,9,1,2,3,4,5,6,7,8];
@@ -322,11 +342,16 @@ function quizHTML(s){const st=QS_STATE[s.qid]||(QS_STATE[s.qid]={mode:'main',don
  if(!st.done)h+='<p style="font-size:13px;color:var(--muted)">正解すると「めくる」で先へ進めます。</p>';
  return h}
 function answer(i){const s=SL[cur],st=QS_STATE[s.qid],qq=st.mode==='easy'?s.quiz.e:s.quiz;
- if(i===qq.a){const g=st.mode==='main'?10:5;PTS+=g;savePts(true);st.done=true;st.msg=`🎉 せいかい！ ⭐+${g}`+(st.mode==='easy'?'　ふりかえりの力だね！':'')+'<br><span style="font-size:14px;font-weight:500">つぎのページへ進むよ…</span>';const here=cur;if(!V.on)setTimeout(()=>{if(cur===here)go(cur+1)},1500);}
+ if(i===qq.a){const g=st.mode==='main'?10:5;const before=badgeInfo().name;PTS+=g;DONE[s.qid]=true;st.done=true;const b=badgeInfo();
+  const lvup=b.name!==before;
+  st.msg=`🎉 せいかい！ <b>⭐+${g}</b>`+(st.mode==='easy'?'　ふりかえりの力だね！':'')+`<div class="tot">いまの合計 <b>⭐ ${PTS}</b>　${b.name}</div>`+(lvup?`<div class="lvup">🎊 レベルアップ！「${b.name}」になったよ！</div>`:(b.next?`<div class="nextb">つぎのバッジ「${b.next[1]}」まで あと <b>${b.next[0]-PTS}</b></div>`:''))+'<span style="font-size:13px;font-weight:500">つぎのページへ進むよ…</span>';
+  try{localStorage.setItem('kami_pts',PTS);localStorage.setItem('kami_done',JSON.stringify(DONE))}catch(e){}
+  stampChips();setTimeout(()=>{confetti();flyStar()},50);
+  const here=cur;if(!V.on)setTimeout(()=>{if(cur===here)go(cur+1)},lvup?3200:2400);}
  else if(st.mode==='main'){st.wrong=true;st.msg='おしい！ まちがいは、もう一度学ぶチャンス。元のページを読んでから、もう一回チャレンジしよう。';}
  else{st.done=true;st.msg=`こたえは「${qq.o[qq.a]}」。だいじょうぶ、先へ進もう！`;}
  go(cur)}
-function badge(){return PTS>=100?'🏅 れきし はかせ':PTS>=60?'🥈 れきし たんけん家':PTS>=20?'🥉 れきし みならい':'🌱 これから！'}
+function badge(){return badgeInfo().name}
 function nextSlide(){const s=SL[cur];if(s.quiz&&!(QS_STATE[s.qid]||{}).done){const c=document.querySelector('.card');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');toast('クイズに答えるとめくれるよ');return}if(cur>=SL.length-1){toast('おしまい。おつかれさま！');return}go(cur+1)}
 function doReview(){const s=SL[cur];RET=cur;QS_STATE[s.qid].mode='easy';QS_STATE[s.qid].msg='';QS_STATE[s.qid].wrong=false;const i=SL.findIndex(x=>!x.quiz&&x.h.includes(s.quiz.back));go(i>=0?i:cur,true);}
 function doReturn(){const r=RET;RET=null;go(r)}
