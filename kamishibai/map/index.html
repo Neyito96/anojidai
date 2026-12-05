@@ -437,12 +437,24 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 }
 render();
 
+
+// ===== ページごとの絵（年表の埋め込み用） =====
+const SHIP='path://M0,9 L26,9 L22,15 L4,15 Z M9,2 L12,2 L12,9 L9,9 Z M15,4 L18,4 L18,9 L15,9 Z';
+function fxSeries(fx){const on=fx==='kurofune';
+ const route=[[121.5,31.2],[127.68,26.21],[142.19,27.09],[139.72,35.23]];
+ return [
+  {id:'fxRoute',type:'lines',coordinateSystem:'geo',polyline:true,z:15,silent:true,effect:{show:on,constantSpeed:40,symbol:'arrow',symbolSize:10,trailLength:0,color:'#1b1b1b'},lineStyle:{color:'#1b1b1b',width:2.5,type:'dashed',opacity:.85},data:on?[{coords:route}]:[]},
+  {id:'fxShips',type:'scatter',coordinateSystem:'geo',z:16,silent:true,symbol:SHIP,symbolSize:[30,18],itemStyle:{color:'#1b1b1b',shadowBlur:4,shadowColor:'rgba(255,255,255,.8)'},data:on?[[142.6,34.3],[147.2,34.3],[142.6,31.6],[147.2,31.6]]:[]},
+  {id:'fxLbl',type:'scatter',coordinateSystem:'geo',z:17,silent:true,symbolSize:5,itemStyle:{color:'#1b1b1b'},label:{show:true,formatter:'{b}',position:'right',fontWeight:'bold',fontSize:12,color:'#1b1b1b',backgroundColor:'rgba(255,255,255,.88)',padding:[2,6],borderRadius:6},
+   data:on?[{name:'上海 1853年5月',value:[121.5,31.2]},{name:'沖縄（那覇）',value:[127.68,26.21]},{name:'小笠原',value:[142.19,27.09]},{name:'浦賀 1853年7月',value:[139.72,35.23]},{name:'黒船 4せき（蒸気船2・帆船2）',value:[142.0,29.9],symbolSize:1},{name:'← アメリカ東海岸から アフリカをまわって',value:[113,22],symbolSize:1}]:[]}
+ ]}
+
 // ===== 年表タブと連動（BroadcastChannel） =====
 (function(){const EMB=document.documentElement.classList.contains('embed');let first=true,pending=null,last=null;
  const onPlace=d=>{if(!d||d.type!=='place')return;if(!chart){pending=d;return}last=d;
-  if(EMB&&first){first=false;chart.setOption({animation:false,series:seriesFor('_embed')})}
+  if(EMB&&first){first=false;chart.setOption({animation:false});chart.setOption({series:chart.getOption().series.map(x=>({id:x.id,data:[]}))})}
   const reg=/南・北・熱河/.test(d.name);
-  chart.setOption({geo:{center:[d.lon,d.lat],zoom:EMB?Math.min(Math.max(d.zoom*1.6,1.6),8.5):Math.max(d.zoom*1.2*ZF(),1.4)},series:(reg?regionSeries(11,EMB?11:FSZ()).concat(mkSeries(null)):(d.year?mkSeries(d.year):[]).concat(regionOff())).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:EMB?'{b}':'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:(EMB&&reg)?[]:[{name:d.name.replace(/（.*）/,''),value:[d.lon,d.lat]}]}])});
+  chart.setOption({geo:{center:[d.lon,d.lat],zoom:EMB?Math.min(Math.max(d.zoom*1.6,1.6),8.5):Math.max(d.zoom*1.2*ZF(),1.4)},series:(reg?regionSeries(11,EMB?11:FSZ()).concat(mkSeries(null)):(d.year?mkSeries(d.year):[]).concat(regionOff())).concat(EMB?fxSeries(d.fx):[]).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:EMB?'{b}':'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:(EMB&&(reg||d.fx))?[]:[{name:d.name.replace(/（.*）/,''),value:[d.lon,d.lat]}]}])});
   if(EMB){clearTimeout(window.__rf);window.__rf=setTimeout(()=>{try{chart.resize();chart.setOption({series:chart.getOption().series})}catch(e){}},80);return}let t=document.getElementById('tlsyncbadge');if(!t){t=document.createElement('div');t.id='tlsyncbadge';t.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#D9534A;color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:4px 10px';document.body.appendChild(t)}t.textContent='🔗 年表と連動中：'+d.name};
  window.addEventListener('message',e=>{if(e.origin===location.origin)onPlace(e.data)});
  if(EMB){const iv=setInterval(()=>{if(chart){clearInterval(iv);if(pending)onPlace(pending);window.parent.postMessage({type:'hello'},location.origin)}},250);new ResizeObserver(()=>{if(chart&&last){chart.resize()}}).observe(document.body);return}
