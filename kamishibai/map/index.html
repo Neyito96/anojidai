@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>紙芝居 ― 中川村から満州へ</title>
@@ -147,6 +148,9 @@ h1 rt,h2 rt{font-size:.36em}
 .maplabel{background:rgba(46,95,134,.75);border-radius:12px;font-size:13px}
 .kamitop{font-size:13px;color:var(--muted)} .kamitop a{color:var(--sea2)}
 @media(max-width:760px){body{font-size:17px} .panel{padding:16px 16px} h1{font-size:26px} h2{font-size:21px} .fig b{font-size:21px}}
+html.embed .panel,html.embed .nav,html.embed .lgbtn,html.embed #legendmap,html.embed .maplabel,html.embed #epframe{display:none!important}
+html.embed .app{grid-template-columns:1fr!important;grid-template-rows:1fr!important}
+html.embed #map{grid-column:1!important;grid-row:1!important}
 </style>
 </head>
 <body>
@@ -436,10 +440,15 @@ render();
 
 
 // ===== 年表タブと連動（BroadcastChannel） =====
-(function(){if(!('BroadcastChannel' in window))return;const bc=new BroadcastChannel('anojidai-map');
- bc.onmessage=e=>{const d=e.data;if(!d||d.type!=='place'||!chart)return;
-  chart.setOption({geo:{center:[d.lon,d.lat],zoom:Math.max(d.zoom*1.2,1.2)},series:(d.year?mkSeries(d.year):[]).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:[{name:d.name,value:[d.lon,d.lat]}]}])});
-  let t=document.getElementById('tlsyncbadge');if(!t){t=document.createElement('div');t.id='tlsyncbadge';t.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#D9534A;color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:4px 10px';document.body.appendChild(t)}t.textContent='🔗 年表と連動中：'+d.name};
+(function(){const EMB=document.documentElement.classList.contains('embed');let first=true;
+ const onPlace=d=>{if(!d||d.type!=='place'||!chart)return;
+  if(EMB&&first){first=false;chart.setOption({series:seriesFor('_embed')})}
+  const reg=/南・北・熱河/.test(d.name);
+  chart.setOption({geo:{center:[d.lon,d.lat],zoom:Math.max(d.zoom*(EMB?2.2:1.2)*ZF(),1.4)},series:(reg?regionSeries(11,FSZ()).concat(mkSeries(null)):(d.year?mkSeries(d.year):[]).concat(regionOff())).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:EMB?'{b}':'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:[{name:d.name.replace(/（.*）/,''),value:[d.lon,d.lat]}]}])});
+  if(EMB)return;let t=document.getElementById('tlsyncbadge');if(!t){t=document.createElement('div');t.id='tlsyncbadge';t.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#D9534A;color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:4px 10px';document.body.appendChild(t)}t.textContent='🔗 年表と連動中：'+d.name};
+ window.addEventListener('message',e=>{if(e.origin===location.origin)onPlace(e.data)});
+ if(EMB){window.parent.postMessage({type:'hello'},location.origin);return}
+ if(!('BroadcastChannel' in window))return;const bc=new BroadcastChannel('anojidai-map');bc.onmessage=e=>onPlace(e.data);
  bc.postMessage({type:'hello'});})();
 </script>
 </body>
