@@ -440,13 +440,17 @@ render();
 
 // ===== ページごとの絵（年表の埋め込み用） =====
 const SHIP='path://M0,9 L26,9 L22,15 L4,15 Z M9,2 L12,2 L12,9 L9,9 Z M15,4 L18,4 L18,9 L15,9 Z';
-function fxSeries(fx){const on=fx==='kurofune';
- const route=[[114.17,22.3],[121.5,31.2],[127.68,26.21],[142.19,27.09],[127.68,26.21],[139.72,35.23]];
+function fxSeries(fx,phase){const on=fx==='kurofune';phase=phase||2;
+ const P={nor:[-76.3,36.85],mad:[-16.9,32.65],sth:[-5.7,-15.95],cpt:[18.42,-33.92],mau:[57.5,-20.16],cey:[80.22,6.03],sin:[103.85,1.29],hk:[114.17,22.3],sh:[121.5,31.2],nh:[127.68,26.21],bo:[142.19,27.09],ur:[139.72,35.23]};
+ const route=[P.nor,[-45,35],P.mad,[-21,15],[-14,0],P.sth,P.cpt,[20,-36.5],[45,-30],P.mau,P.cey,[95,6.5],[98.5,4.3],[101.5,2.0],P.sin,[106,4],[110.5,10],P.hk,P.sh,P.nh,P.bo,P.nh,P.ur];
+ const L=(n,v,pos)=>({name:n,value:v,label:pos?{position:pos}:undefined});
+ const lab1=[L('ノーフォーク（アメリカ）1852年11月出発',P.nor,'bottom'),L('マデイラ',P.mad,'top'),L('セントヘレナ',P.sth),L('ケープタウン',P.cpt,'bottom'),L('モーリシャス',P.mau),L('セイロン',P.cey,'top'),L('シンガポール',P.sin,'bottom'),L('浦賀 1853年7月',P.ur)];
+ const lab2=[L('香港 4月',P.hk),L('上海 5月',P.sh),L('沖縄（那覇）5〜6月',P.nh,'left'),L('小笠原 6月',P.bo),L('浦賀 1853年7月8日',P.ur,'left'),{name:'黒船 4せき（蒸気船2・帆船2）',value:[141.6,33.7],symbolSize:1}];
  return [
-  {id:'fxRoute',type:'lines',coordinateSystem:'geo',polyline:true,z:15,silent:true,effect:{show:on,constantSpeed:40,symbol:'arrow',symbolSize:10,trailLength:0,color:'#1b1b1b'},lineStyle:{color:'#1b1b1b',width:2.5,type:'dashed',opacity:.85},data:on?[{coords:route}]:[]},
-  {id:'fxShips',type:'scatter',coordinateSystem:'geo',z:16,silent:true,symbol:SHIP,symbolSize:[34,20],itemStyle:{color:'#1b1b1b',shadowBlur:4,shadowColor:'rgba(255,255,255,.9)'},data:on?[[140.3,34.25]]:[]},
-  {id:'fxLbl',type:'scatter',coordinateSystem:'geo',z:17,silent:true,symbolSize:5,itemStyle:{color:'#1b1b1b'},label:{show:true,formatter:'{b}',position:'right',fontWeight:'bold',fontSize:12,color:'#1b1b1b',backgroundColor:'rgba(255,255,255,.88)',padding:[2,6],borderRadius:6},
-   data:on?[{name:'香港 4月',value:[114.17,22.3]},{name:'上海 5月',value:[121.5,31.2]},{name:'沖縄（那覇）5〜6月',value:[127.68,26.21],label:{position:'left'}},{name:'小笠原 6月',value:[142.19,27.09]},{name:'浦賀 1853年7月8日',value:[139.72,35.23],label:{position:'left'}},{name:'黒船 4せき（蒸気船2・帆船2）',value:[141.6,33.7],symbolSize:1},{name:'← アメリカ東海岸から 大西洋・インド洋をまわって（1852年11月出発）',value:[96,19],symbolSize:1}]:[]}
+  {id:'fxRoute',type:'lines',coordinateSystem:'geo',polyline:true,z:15,silent:true,effect:{show:on,constantSpeed:phase===1?120:40,symbol:'arrow',symbolSize:10,trailLength:0,color:'#1b1b1b'},lineStyle:{color:'#1b1b1b',width:2.5,type:'dashed',opacity:.85},data:on?[{coords:route}]:[]},
+  {id:'fxShips',type:'scatter',coordinateSystem:'geo',z:16,silent:true,symbol:SHIP,symbolSize:phase===1?[24,14]:[34,20],itemStyle:{color:'#1b1b1b',shadowBlur:4,shadowColor:'rgba(255,255,255,.9)'},data:on?[[140.3,34.25]]:[]},
+  {id:'fxLbl',type:'scatter',coordinateSystem:'geo',z:17,silent:true,symbolSize:5,itemStyle:{color:'#1b1b1b'},label:{show:true,formatter:'{b}',position:'right',fontWeight:'bold',fontSize:phase===1?11:12,color:'#1b1b1b',backgroundColor:'rgba(255,255,255,.88)',padding:[2,6],borderRadius:6},
+   data:on?(phase===1?lab1:lab2):[]}
  ]}
 
 // ===== 年表タブと連動（BroadcastChannel） =====
@@ -454,7 +458,9 @@ function fxSeries(fx){const on=fx==='kurofune';
  const onPlace=d=>{if(!d||d.type!=='place')return;if(!chart){pending=d;return}last=d;
   if(EMB&&first){first=false;chart.setOption({animation:false});chart.setOption({series:chart.getOption().series.map(x=>({id:x.id,data:[]}))})}
   const reg=/南・北・熱河/.test(d.name);
-  chart.setOption({geo:{center:[d.lon,d.lat],zoom:EMB?Math.min(Math.max(d.zoom*1.6,1.6),8.5):Math.max(d.zoom*1.2*ZF(),1.4)},series:(reg?regionSeries(11,EMB?11:FSZ()).concat(mkSeries(null)):(d.year?mkSeries(d.year):[]).concat(regionOff())).concat(EMB?fxSeries(d.fx):[]).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:EMB?'{b}':'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:(EMB&&(reg||d.fx))?[]:[{name:d.name.replace(/（.*）/,''),value:[d.lon,d.lat]}]}])});
+  const AS={center:[d.lon,d.lat],zoom:EMB?Math.min(Math.max(d.zoom*1.6,1.6),8.5):Math.max(d.zoom*1.2*ZF(),1.4)};const W1=(EMB&&d.fx==='kurofune');
+  chart.setOption({geo:W1?{center:[30,8],zoom:1.15}:AS,series:(reg?regionSeries(11,EMB?11:FSZ()).concat(mkSeries(null)):(d.year?mkSeries(d.year):[]).concat(regionOff())).concat(EMB?fxSeries(d.fx,d.fx==='kurofune'?1:2):[]).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:EMB?'{b}':'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:(EMB&&(reg||d.fx))?[]:[{name:d.name.replace(/（.*）/,''),value:[d.lon,d.lat]}]}])});
+  if(W1){clearTimeout(window.__fly);window.__fly=setTimeout(()=>{if(last===d)chart.setOption({geo:AS,series:fxSeries('kurofune',2)})},4500)}
   if(EMB){clearTimeout(window.__rf);window.__rf=setTimeout(()=>{try{chart.resize();chart.setOption({series:chart.getOption().series})}catch(e){}},80);return}let t=document.getElementById('tlsyncbadge');if(!t){t=document.createElement('div');t.id='tlsyncbadge';t.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#D9534A;color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:4px 10px';document.body.appendChild(t)}t.textContent='🔗 年表と連動中：'+d.name};
  window.addEventListener('message',e=>{if(e.origin===location.origin)onPlace(e.data)});
  if(EMB){const iv=setInterval(()=>{if(chart){clearInterval(iv);if(pending)onPlace(pending);window.parent.postMessage({type:'hello'},location.origin)}},250);new ResizeObserver(()=>{if(chart&&last){chart.resize()}}).observe(document.body);return}
