@@ -113,7 +113,8 @@ body.playing nav button{display:none}
 .minibox[hidden]{display:none}
 .minihead{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--sea2);margin-bottom:4px;flex-wrap:wrap}
 .minibtn{font:700 12px "Zen Maru Gothic",sans-serif;border:0;border-radius:14px;padding:3px 10px;background:#E7F0F8;color:var(--sea2);cursor:pointer;margin-left:4px}
-#mini{height:170px;border-radius:18px;overflow:hidden;background:#A9D3EC;box-shadow:0 2px 0 #e2d3b4}
+#mini iframe{width:100%;height:100%;border:0;display:block}
+#mini{height:min(34vh,300px);border-radius:18px;overflow:hidden;background:#A9D3EC;box-shadow:0 2px 0 #e2d3b4}
 .minibox.closed #mini{display:none}
 @media(min-width:900px){.minibox{padding:0 14px}}
 .chips button.stamp:after{content:" ✅"}
@@ -139,7 +140,7 @@ a{color:var(--sea2)}
   <div class="pbar" id="pbar"><span id="pts">⭐ 0</span><div class="track"><i id="pfill"></i></div><span id="pmax" style="font-size:12px;opacity:.8"></span></div><div class="chips" id="chips"></div>
   <div class="tbar" id="tbar"><div class="tline"></div><div id="tticks"></div><div class="tchar" id="tchar"><svg viewBox="0 0 40 44" width="30" height="33" aria-hidden="true"><ellipse cx="20" cy="41" rx="10" ry="2.5" fill="#00000030"/><rect x="11" y="24" width="18" height="14" rx="7" fill="#4E9A6A"/><circle cx="20" cy="16" r="11" fill="#FFE2B8"/><path d="M8 13 Q20 0 32 13 Z" fill="#C08A5B"/><rect x="6" y="12" width="28" height="3" rx="1.5" fill="#9A6B3F"/><circle cx="16" cy="18" r="1.6" fill="#3b3a36"/><circle cx="24" cy="18" r="1.6" fill="#3b3a36"/><path d="M16 22 Q20 25 24 22" stroke="#3b3a36" stroke-width="1.5" fill="none" stroke-linecap="round"/><rect x="26" y="26" width="7" height="9" rx="2" fill="#FFD970"/></svg><span id="tyear"></span></div><span class="tdir" id="tdir"></span></div>
 </header>
-<div class="minibox" id="minibox" hidden><div class="minihead"><span id="mininame"></span><span><button id="minipop" class="minibtn">🗺 地図を別タブで開く（連動）</button><button id="minitog" class="minibtn">かくす</button></span></div><div id="mini"></div></div>
+<div class="minibox" id="minibox" hidden><div class="minihead"><span id="mininame"></span><span><button id="minipop" class="minibtn">🗺 地図を別タブで開く（連動）</button><button id="minitog" class="minibtn">かくす</button></span></div><div id="mini"><iframe id="miniframe" src="../map/?embed=1" title="地図（ページに合わせて動きます）"></iframe></div></div>
 <main id="main"></main>
 <nav>
   <button id="prev" aria-label="前のページ"><svg viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 Q9 12 15 19"/></svg></button>
@@ -528,15 +529,14 @@ function regionOff(){return regionSeries().map(x=>Object.assign(x,{data:[]}))}
 
 let MINI=null;const BC=('BroadcastChannel' in window)?new BroadcastChannel('anojidai-map'):null;
 function miniMap(){const s=SL[cur],box=document.getElementById('minibox');
- if(!s.place||typeof echarts==='undefined'){box.hidden=true;return}
+ if(!s.place){box.hidden=true;return}
  box.hidden=false;document.getElementById('mininame').textContent='📍 '+s.place.name;
- if(BC)BC.postMessage({type:'place',year:s.year,...s.place});
+ const msg={type:'place',year:s.year,...s.place};if(BC)BC.postMessage(msg);
  if(box.classList.contains('closed'))return;
- if(!MINI){MINI=echarts.init(document.getElementById('mini'));MINI.setOption({backgroundColor:'#A9D3EC',geo:{map:'world',roam:false,silent:true,itemStyle:{areaColor:'#F3E7CF',borderColor:'#C9B48A',borderWidth:.5}},series:[{id:'pin',type:'effectScatter',coordinateSystem:'geo',symbolSize:14,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:'{b}',fontFamily:'Zen Maru Gothic',fontWeight:'bold',color:'#3b3a36',backgroundColor:'#fffc',padding:[2,6],borderRadius:6},data:[]}]})}
- MINI.setOption({geo:{center:[s.place.lon,s.place.lat],zoom:s.place.zoom},series:(s.place&&/南・北・熱河/.test(s.place.name)?regionSeries(2,10).concat(mkSeries(null,2)):mkSeries(s.year,2).concat(regionOff())).concat([{id:'pin',z:30,data:[{name:s.place.name.replace(/（.*）/,''),value:[s.place.lon,s.place.lat]}]}])});MINI.resize()}
+ const f=document.getElementById('miniframe');try{f.contentWindow.postMessage(msg,location.origin)}catch(e){}}
+window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='hello')miniMap()});
 document.getElementById('minitog').onclick=()=>{const b=document.getElementById('minibox');b.classList.toggle('closed');document.getElementById('minitog').textContent=b.classList.contains('closed')?'地図を見る':'かくす';miniMap()};
 document.getElementById('minipop').onclick=()=>{window.open('../map/?sync=1','anojidai_map');setTimeout(miniMap,1500)};
-window.addEventListener('resize',()=>{MINI&&MINI.resize()});
 if(BC)BC.onmessage=e=>{if(e.data&&e.data.type==='hello')miniMap()};
 savePts();
 go(parseInt(location.hash.slice(1))||0);
