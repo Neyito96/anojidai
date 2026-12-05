@@ -306,10 +306,11 @@ let cur=0, chart=null;
 
 function L(coords,name){return {coords:coords,name:name||''}}
 function lines(id,data,color,width,curv,effect){return {id:id,type:'lines',coordinateSystem:'geo',z:12,effect:{show:!!effect,period:effect||4,symbol:'arrow',symbolSize:Math.max(6,width*3),trailLength:0.15,color:color},lineStyle:{color:color,width:width,opacity:0.85,curveness:curv},data:data}}
-function RICH(){const f=window.innerWidth<600?10:12;return {r:{fontSize:f-3,color:'#F2E6CF',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:f},n:{fontSize:f,color:'#fff',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:f+3}}}
+function RICH(){const f=(window.innerWidth<600?10:(window.innerWidth<1100?12:15));return {r:{fontSize:f-3,color:'#F2E6CF',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:f},n:{fontSize:f,color:'#fff',textBorderColor:'rgba(8,54,86,.95)',textBorderWidth:2,lineHeight:f+3}}}
 function rubyFmt(p){const r=(p.data&&p.data.ruby)||RUBY[p.name];return r?'{r|'+r+'}\n{n|'+p.name+'}':'{n|'+p.name+'}'}
 function pts(id,data,color,size,label,z){return {id:id,type:'scatter',coordinateSystem:'geo',z:10+(z||3),symbolSize:size,itemStyle:{color:color,borderColor:'#fff',borderWidth:0.6},label:{show:!!label,formatter:rubyFmt,position:'right',rich:RICH()},data:data}}
 
+function ZF(w){w=w||(chart?chart.getWidth():innerWidth);return Math.max(1,Math.min(2.2,w/700))}
 function seriesFor(key){
  const on=k=>k.includes(key);
  const S=[];
@@ -325,7 +326,7 @@ function seriesFor(key){
  const railOn=on(['route','rail','spread','soviet','flight','return']);
  S.push({id:'railM',type:'lines',coordinateSystem:'geo',polyline:true,z:11,silent:true,lineStyle:{color:'#3A2414',width:3,opacity:0.9},data:railOn?RAIL_M.map(r=>({coords:r.map(k=>ST[k])})):[]});
  S.push({id:'railO',type:'lines',coordinateSystem:'geo',polyline:true,z:11,silent:true,lineStyle:{color:'#E7D3B5',width:1.6,type:'dashed',opacity:0.85},data:railOn?RAIL_O.map(r=>({coords:r.map(k=>ST[k])})):[]});
- S.push({id:'railLbl',type:'scatter',coordinateSystem:'geo',z:14,symbolSize:1,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',position:'inside',fontSize:(window.innerWidth<600?10:12),fontWeight:'bold'},data:on(['rail'])?RAIL_LBL.map(r=>({name:r[0],value:[r[1],r[2]],label:r[3]?{color:'#fff',backgroundColor:'#3A2414',padding:[2,5],borderRadius:3}:{color:'#3A2414',backgroundColor:'rgba(247,245,239,.9)',padding:[2,5],borderRadius:3}})):[]});
+ S.push({id:'railLbl',type:'scatter',coordinateSystem:'geo',z:14,symbolSize:1,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',position:'inside',fontSize:(window.innerWidth<600?10:(window.innerWidth<1100?12:15)),fontWeight:'bold'},data:on(['rail'])?RAIL_LBL.map(r=>({name:r[0],value:[r[1],r[2]],label:r[3]?{color:'#fff',backgroundColor:'#3A2414',padding:[2,5],borderRadius:3}:{color:'#3A2414',backgroundColor:'rgba(247,245,239,.9)',padding:[2,5],borderRadius:3}})):[]});
  S.push(pts('stations',on(['rail'])?STN.map(t=>({name:t[0],ruby:t[1],value:ST[t[2]]})):[],'#fff',6,true,4));
  S.push({id:'nkcol',type:'scatter',coordinateSystem:'geo',z:14,symbolSize:function(v){return Math.max(12,Math.sqrt(v[2])*0.75+6)},itemStyle:{color:'rgba(0,0,0,0)',borderColor:'#F2C14E',borderWidth:2.5},label:{show:true,position:'right',formatter:rubyFmt,rich:RICH()},data:on(['spread'])?K.filter(k=>NKCOL[k.n]).map(k=>({name:k.name,ruby:KRUBY[k.n]||'',value:[k.lon,k.lat,k.zaiseki],k:k})):[]});
  S.push(lines('spreadL',on(['spread'])?K.map(k=>L([[k.olon,k.olat],[k.lon,k.lat]])):[],'rgba(242,193,78,0.35)',0.7,0.25,0));
@@ -357,7 +358,7 @@ function render(){
  next.textContent=cur===STEPS.length-1?'おわり':'つぎへ →';
  dots.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur?'true':'false'); if(i===cur){const l=b.offsetLeft-dots.offsetLeft, r=l+b.offsetWidth; if(l<dots.scrollLeft||r>dots.scrollLeft+dots.clientWidth) dots.scrollLeft=Math.max(0,l-dots.clientWidth/2+b.offsetWidth/2);}});
  window.scrollTo(0,0); document.documentElement.scrollLeft=0; document.body.scrollLeft=0;
- if(chart){chart.setOption({geo:{center:s.center,zoom:s.zoom},series:seriesFor(s.key)});}
+ if(chart){chart.setOption({geo:{center:s.center,zoom:s.zoom*ZF()},series:seriesFor(s.key)});}
 }
 function go(i){cur=Math.max(0,Math.min(STEPS.length-1,i));render()}
 prev.addEventListener('click',()=>go(cur-1));
@@ -381,7 +382,7 @@ else{
  chart.setOption({
   backgroundColor:'transparent',textStyle:{fontFamily:'Zen Maru Gothic, sans-serif'},
   tooltip:{trigger:'item',confine:true,backgroundColor:'rgba(247,245,239,.97)',borderColor:'#9A6B3F',textStyle:{color:'#16191a',fontSize:13},formatter:function(p){const k=p.data&&p.data.k;const cm=p.data&&p.data.camp;if(cm)return '<b>'+p.name+'</b><br><span style="color:#C0261B">'+cm[0]+'</span>'+(cm[1]?'<br>'+cm[1]:'')+'<br><small>'+cm[2]+'</small>';if(k)return '<b>'+k.n+'. '+k.name+'</b>'+(KRUBY[k.n]?'（'+KRUBY[k.n]+'）':'')+(NKCOL[k.n]?'<br><span style="color:#8a6a1e">中川村から：'+NKCOL[k.n]+'</span>':'')+'<br>在籍 '+fmt(k.zaiseki)+'人<br><span style="color:#C0261B">死亡 '+fmt(k.shibo)+'人</span><br>帰還 '+fmt(k.kikan)+'人<br>送り出し：'+k.okuri;return p.name||''}},
-  geo:{map:'world',roam:true,center:STEPS[0].center,zoom:STEPS[0].zoom,scaleLimit:{min:1,max:80},silent:true,
+  geo:{map:'world',roam:true,center:STEPS[0].center,zoom:STEPS[0].zoom*ZF(el.clientWidth),scaleLimit:{min:1,max:80},silent:true,
    itemStyle:{areaColor:'#CDBF9F',borderColor:'rgba(255,255,255,.45)',borderWidth:0.5},
    regions:[{name:'Japan',itemStyle:{areaColor:GREEN}},{name:'China',itemStyle:{areaColor:'#D8C7A3'}},{name:'Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Dem. Rep. Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Mongolia',itemStyle:{areaColor:'#BDB294'}},{name:'Russia',itemStyle:{areaColor:'#B7AE98'}},{name:'Taiwan',itemStyle:{areaColor:'#C9B48C'}}]},
   series:seriesFor(STEPS[0].key)
@@ -403,7 +404,7 @@ const MK_CUT=[[121.0,40.8],[121.3,41.6],[121.0,42.6],[120.5,43.4],[119.5,44.3],[
 const MK32=(()=>{const a=MK33.findIndex(p=>p[0]===RH_A[0]&&p[1]===RH_A[1]),b=MK33.findIndex(p=>p[0]===RH_B[0]&&p[1]===RH_B[1]);return MK33.slice(0,a).concat(MK_CUT,MK33.slice(b+1))})();
 const REHE=(()=>{const a=MK33.findIndex(p=>p[0]===RH_A[0]&&p[1]===RH_A[1]),b=MK33.findIndex(p=>p[0]===RH_B[0]&&p[1]===RH_B[1]);return MK33.slice(a,b+1).concat(MK_CUT.slice(1,-1).reverse())})();
 function mkSeries(y,zb){zb=zb||11;const poly=(id,P,fill)=>({id:id,type:'custom',coordinateSystem:'geo',z:zb,silent:true,renderItem:(pa,api)=>({type:'polygon',shape:{points:P.map(p=>api.coord(p))},style:{fill:fill,stroke:'#7a4f2a',lineWidth:1}}),data:P&&fill?[[0,0]]:[]});
- const lbl=(id,arr)=>({id:id,type:'scatter',coordinateSystem:'geo',z:zb+5,symbolSize:1,silent:true,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',fontWeight:'bold',fontSize:11,color:'#4a2e14',backgroundColor:'rgba(255,248,235,.85)',padding:[2,5],borderRadius:5},data:arr});
+ const lbl=(id,arr)=>({id:id,type:'scatter',coordinateSystem:'geo',z:zb+5,symbolSize:1,silent:true,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',fontWeight:'bold',fontSize:(window.innerWidth<600?10:(window.innerWidth<1100?12:15)),color:'#4a2e14',backgroundColor:'rgba(255,248,235,.85)',padding:[2,5],borderRadius:5},data:arr});
  const on=y&&y>=1932&&y<=1945,full=on&&y>=1933;
  return [poly('manchu',full?MK33:MK32,on?'rgba(154,107,63,0.55)':null),poly('mkRehe',REHE,full?'rgba(214,150,80,0.75)':null),
   lbl('mkLbl',on?[{name:full?'満州国（おおよその範囲）':'満州国 1932年（おおよその範囲）',value:[126,46.5]}].concat(full?[{name:'熱河省 1933年に編入',value:[118.8,42.2]}]:[]):[])]}
