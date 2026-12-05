@@ -399,7 +399,7 @@ function render(){
  next.textContent=cur===STEPS.length-1?'おわり':'つぎへ →';
  dots.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur?'true':'false'); if(i===cur){const l=b.offsetLeft-dots.offsetLeft, r=l+b.offsetWidth; if(l<dots.scrollLeft||r>dots.scrollLeft+dots.clientWidth) dots.scrollLeft=Math.max(0,l-dots.clientWidth/2+b.offsetWidth/2);}});
  window.scrollTo(0,0); document.documentElement.scrollLeft=0; document.body.scrollLeft=0;
- if(chart){chart.setOption({geo:{center:s.center,zoom:s.zoom*ZF()},series:seriesFor(s.key)});}
+ if(chart&&!document.documentElement.classList.contains('embed')){chart.setOption({geo:{center:s.center,zoom:s.zoom*ZF()},series:seriesFor(s.key)});}
 }
 function go(i){LBLSCALE=1;cur=Math.max(0,Math.min(STEPS.length-1,i));render()}
 prev.addEventListener('click',()=>go(cur-1));
@@ -441,12 +441,12 @@ render();
 // ===== ページごとの絵（年表の埋め込み用） =====
 const SHIP='path://M0,9 L26,9 L22,15 L4,15 Z M9,2 L12,2 L12,9 L9,9 Z M15,4 L18,4 L18,9 L15,9 Z';
 function fxSeries(fx){const on=fx==='kurofune';
- const route=[[121.5,31.2],[127.68,26.21],[142.19,27.09],[139.72,35.23]];
+ const route=[[114.17,22.3],[121.5,31.2],[127.68,26.21],[142.19,27.09],[127.68,26.21],[139.72,35.23]];
  return [
   {id:'fxRoute',type:'lines',coordinateSystem:'geo',polyline:true,z:15,silent:true,effect:{show:on,constantSpeed:40,symbol:'arrow',symbolSize:10,trailLength:0,color:'#1b1b1b'},lineStyle:{color:'#1b1b1b',width:2.5,type:'dashed',opacity:.85},data:on?[{coords:route}]:[]},
-  {id:'fxShips',type:'scatter',coordinateSystem:'geo',z:16,silent:true,symbol:SHIP,symbolSize:[30,18],itemStyle:{color:'#1b1b1b',shadowBlur:4,shadowColor:'rgba(255,255,255,.8)'},data:on?[[142.6,34.3],[147.2,34.3],[142.6,31.6],[147.2,31.6]]:[]},
+  {id:'fxShips',type:'scatter',coordinateSystem:'geo',z:16,silent:true,symbol:SHIP,symbolSize:[34,20],itemStyle:{color:'#1b1b1b',shadowBlur:4,shadowColor:'rgba(255,255,255,.9)'},data:on?[[140.3,34.25]]:[]},
   {id:'fxLbl',type:'scatter',coordinateSystem:'geo',z:17,silent:true,symbolSize:5,itemStyle:{color:'#1b1b1b'},label:{show:true,formatter:'{b}',position:'right',fontWeight:'bold',fontSize:12,color:'#1b1b1b',backgroundColor:'rgba(255,255,255,.88)',padding:[2,6],borderRadius:6},
-   data:on?[{name:'上海 1853年5月',value:[121.5,31.2]},{name:'沖縄（那覇）',value:[127.68,26.21]},{name:'小笠原',value:[142.19,27.09]},{name:'浦賀 1853年7月',value:[139.72,35.23]},{name:'黒船 4せき（蒸気船2・帆船2）',value:[142.0,29.9],symbolSize:1},{name:'← アメリカ東海岸から アフリカをまわって',value:[113,22],symbolSize:1}]:[]}
+   data:on?[{name:'香港 4月',value:[114.17,22.3]},{name:'上海 5月',value:[121.5,31.2]},{name:'沖縄（那覇）5〜6月',value:[127.68,26.21],label:{position:'left'}},{name:'小笠原 6月',value:[142.19,27.09]},{name:'浦賀 1853年7月8日',value:[139.72,35.23],label:{position:'left'}},{name:'黒船 4せき（蒸気船2・帆船2）',value:[141.6,33.7],symbolSize:1},{name:'← アメリカ東海岸から 大西洋・インド洋をまわって（1852年11月出発）',value:[96,19],symbolSize:1}]:[]}
  ]}
 
 // ===== 年表タブと連動（BroadcastChannel） =====
