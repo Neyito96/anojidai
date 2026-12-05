@@ -340,7 +340,7 @@ function regionSeries(zb,fs){zb=zb||11;fs=fs||12;
   {id:'rgLine',type:'lines',coordinateSystem:'geo',polyline:true,z:zb+1,silent:true,lineStyle:{color:'#fff',width:2,type:'dashed',opacity:.9},data:[{coords:NS_LINE}]},
   {id:'rgCER',type:'lines',coordinateSystem:'geo',polyline:true,z:zb+2,silent:true,lineStyle:{color:'#D9534A',width:3,opacity:.95},data:CER.map(c=>({coords:c}))},
   {id:'rgLbl',type:'scatter',coordinateSystem:'geo',z:zb+5,symbolSize:1,silent:true,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',fontWeight:'bold',fontSize:fs,color:'#3b2a18',backgroundColor:'rgba(255,248,235,.9)',padding:[3,6],borderRadius:6,lineHeight:fs+4},
-   data:[{name:'北満州\n1935年までロシア・ソ連の鉄道',value:[124.5,48.6]},{name:'南満州\n1905年から日本の勢力圏（満鉄）',value:[124.2,41.9]},{name:'熱河\n1933年から満州国',value:[118.6,42.6]},{name:'長春（新京）あたりが南北の境（目安）',value:[128.6,44.15]},{name:'東清鉄道（北満鉄道）',value:[121.0,48.9]}]}]}
+   data:fs<=11?[{name:'北満州',value:[124.5,48.0]},{name:'南満州',value:[124.0,42.3]},{name:'熱河',value:[118.6,42.4]}]:[{name:'北満州\n1935年までロシア・ソ連の鉄道',value:[124.5,48.6]},{name:'南満州\n1905年から日本の勢力圏（満鉄）',value:[124.2,41.9]},{name:'熱河\n1933年から満州国',value:[118.6,42.6]},{name:'長春（新京）あたりが南北の境（目安）',value:[128.6,44.15]},{name:'東清鉄道（北満鉄道）',value:[121.0,48.9]}]}]}
 function regionOff(){return regionSeries().map(x=>Object.assign(x,{data:[]}))}
 
 
@@ -436,20 +436,19 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
  window.addEventListener('resize',()=>{chart.resize(); document.documentElement.scrollLeft=0; document.body.scrollLeft=0;});
 }
 render();
-}
-
 
 // ===== 年表タブと連動（BroadcastChannel） =====
-(function(){const EMB=document.documentElement.classList.contains('embed');let first=true;
- const onPlace=d=>{if(!d||d.type!=='place'||!chart)return;
-  if(EMB&&first){first=false;chart.setOption({series:seriesFor('_embed')})}
+(function(){const EMB=document.documentElement.classList.contains('embed');let first=true,pending=null,last=null;
+ const onPlace=d=>{if(!d||d.type!=='place')return;if(!chart){pending=d;return}last=d;
+  if(EMB&&first){first=false;chart.setOption({animation:false,series:seriesFor('_embed')})}
   const reg=/南・北・熱河/.test(d.name);
-  chart.setOption({geo:{center:[d.lon,d.lat],zoom:EMB?Math.min(Math.max(d.zoom*1.6,1.6),8.5):Math.max(d.zoom*1.2*ZF(),1.4)},series:(reg?regionSeries(11,FSZ()).concat(mkSeries(null)):(d.year?mkSeries(d.year):[]).concat(regionOff())).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:EMB?'{b}':'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:[{name:d.name.replace(/（.*）/,''),value:[d.lon,d.lat]}]}])});
-  if(EMB)return;let t=document.getElementById('tlsyncbadge');if(!t){t=document.createElement('div');t.id='tlsyncbadge';t.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#D9534A;color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:4px 10px';document.body.appendChild(t)}t.textContent='🔗 年表と連動中：'+d.name};
+  chart.setOption({geo:{center:[d.lon,d.lat],zoom:EMB?Math.min(Math.max(d.zoom*1.6,1.6),8.5):Math.max(d.zoom*1.2*ZF(),1.4)},series:(reg?regionSeries(11,EMB?11:FSZ()).concat(mkSeries(null)):(d.year?mkSeries(d.year):[]).concat(regionOff())).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:EMB?'{b}':'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:(EMB&&reg)?[]:[{name:d.name.replace(/（.*）/,''),value:[d.lon,d.lat]}]}])});
+  if(EMB){clearTimeout(window.__rf);window.__rf=setTimeout(()=>{try{chart.resize();chart.setOption({series:chart.getOption().series})}catch(e){}},80);return}let t=document.getElementById('tlsyncbadge');if(!t){t=document.createElement('div');t.id='tlsyncbadge';t.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#D9534A;color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:4px 10px';document.body.appendChild(t)}t.textContent='🔗 年表と連動中：'+d.name};
  window.addEventListener('message',e=>{if(e.origin===location.origin)onPlace(e.data)});
- if(EMB){window.parent.postMessage({type:'hello'},location.origin);return}
+ if(EMB){const iv=setInterval(()=>{if(chart){clearInterval(iv);if(pending)onPlace(pending);window.parent.postMessage({type:'hello'},location.origin)}},250);new ResizeObserver(()=>{if(chart&&last){chart.resize()}}).observe(document.body);return}
  if(!('BroadcastChannel' in window))return;const bc=new BroadcastChannel('anojidai-map');bc.onmessage=e=>onPlace(e.data);
  bc.postMessage({type:'hello'});})();
+}
 </script>
 </body>
 </html>
