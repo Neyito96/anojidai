@@ -225,7 +225,7 @@ function regionSeries(zb,fs){zb=zb||11;fs=fs||12;
   {id:'rgCER',type:'lines',coordinateSystem:'geo',polyline:true,z:zb+2,silent:true,lineStyle:{color:'#D9534A',width:3,opacity:.95},data:CER.map(c=>({coords:c}))},
   {id:'rgLbl',type:'scatter',coordinateSystem:'geo',z:zb+5,symbolSize:1,silent:true,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',fontWeight:'bold',fontSize:fs,color:'#3b2a18',backgroundColor:'rgba(255,248,235,.9)',padding:[3,6],borderRadius:6,lineHeight:fs+4},
    data:[{name:'北満州\n1935年までロシア・ソ連の鉄道',value:[124.5,48.6]},{name:'南満州\n1905年から日本の勢力圏（満鉄）',value:[124.2,41.9]},{name:'熱河\n1933年から満州国',value:[118.6,42.6]},{name:'長春（新京）あたりが南北の境（目安）',value:[128.6,44.15]},{name:'東清鉄道（北満鉄道）',value:[121.0,48.9]}]}]}
-function regionOff(){return ['rgN','rgS','rgR','rgLine','rgCER','rgLbl'].map(id=>({id:id,data:[]}))}
+function regionOff(){return regionSeries().map(x=>Object.assign(x,{data:[]}))}
 
 
 // ===== 船の航路（海の上を通る、厳密でない目安） =====
