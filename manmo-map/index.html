@@ -231,7 +231,7 @@ function regionOff(){return ['rgN','rgS','rgR','rgLine','rgCER','rgLbl'].map(id=
 // ===== 船の航路（海の上を通る、厳密でない目安） =====
 const VIA_W=[[121.3,38.3],[123.3,37.8],[124.0,36.0],[125.0,34.0],[126.6,32.9]];
 function seaLines(id,data,color,width){return {id:id,type:'lines',coordinateSystem:'geo',polyline:true,z:12,effect:{show:data.length>0,constantSpeed:35,symbol:'arrow',symbolSize:Math.max(6,width*3),trailLength:0,color:color},lineStyle:{color:color,width:width,opacity:0.85},data:data.map(c=>({coords:c}))}}
-const SITENAV='<nav class="sitenav" aria-label="ほかのページ"><a href="../">🏠 トップ</a><a href="../timeline/">📜 年表</a><a href="../kamishibai/timeline/">📖 紙芝居・年表</a><a href="../kamishibai/map/">🗺 紙芝居・地図</a></nav>';
+const SITENAV='<nav class="sitenav" aria-label="ほかのページ"><a href="../">🏠 トップ</a><a href="../timeline/">📜 年表</a><a href="../kamishibai/timeline/">📖 紙芝居・年表</a><a href="../kamishibai/map/">🗺 紙芝居・地図</a><a href="../join/">📮 意見を送る</a></nav>';
 let LBLSCALE=1;
 function FSZ(){return Math.round((window.innerWidth<600?12:(window.innerWidth<1100?15:21))*LBLSCALE)}
 function seriesFor(key){
