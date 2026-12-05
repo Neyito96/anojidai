@@ -483,7 +483,7 @@ function timeBar(){const s=SL[cur],c=document.getElementById('tchar'),y=s.yr,d=d
  LASTYR=y}
 
 // ===== 地図と連動：ページごとの場所 =====
-const PLACES=[['なぜ、海のむこうへ','中川村（長野県）',137.95,35.63,7],['3つの地域','満州（南・北・熱河）',125.5,45.5,3.2],
+const PLACES=[['なぜ、海のむこうへ','中川村（長野県）',137.95,35.63,7],['3つの地域','満州（南・北・熱河）',125.0,45.0,5],
 ['お茶と銀と','広州（中国）',113.26,23.13,4],['アヘン戦争</div>','南京（中国）',118.8,32.06,4],['黒船がやってきた','浦賀（神奈川県）',139.72,35.23,5],['となりの国が心配','朝鮮半島',127.5,37.5,4],
 ['お茶が大好きになった','ロンドン（イギリス）',-0.12,51.5,1.6],['軍隊を持った「会社」','コルカタ（インド）',88.36,22.57,2.6],
 ['となりの国・','漢城（いまのソウル）',126.98,37.57,4.5],['農民たちが立ち上がった','全州（朝鮮南部）',127.15,35.82,4.5],['帰らなかった兵隊','漢城（いまのソウル）',126.98,37.57,4.5],
@@ -524,7 +524,7 @@ function regionSeries(zb,fs){zb=zb||11;fs=fs||12;
   {id:'rgLine',type:'lines',coordinateSystem:'geo',polyline:true,z:zb+1,silent:true,lineStyle:{color:'#fff',width:2,type:'dashed',opacity:.9},data:[{coords:NS_LINE}]},
   {id:'rgCER',type:'lines',coordinateSystem:'geo',polyline:true,z:zb+2,silent:true,lineStyle:{color:'#D9534A',width:3,opacity:.95},data:CER.map(c=>({coords:c}))},
   {id:'rgLbl',type:'scatter',coordinateSystem:'geo',z:zb+5,symbolSize:1,silent:true,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',fontWeight:'bold',fontSize:fs,color:'#3b2a18',backgroundColor:'rgba(255,248,235,.9)',padding:[3,6],borderRadius:6,lineHeight:fs+4},
-   data:[{name:'北満州\n1935年までロシア・ソ連の鉄道',value:[124.5,48.6]},{name:'南満州\n1905年から日本の勢力圏（満鉄）',value:[124.2,41.9]},{name:'熱河\n1933年から満州国',value:[118.6,42.6]},{name:'長春（新京）あたりが南北の境（目安）',value:[128.6,44.15]},{name:'東清鉄道（北満鉄道）',value:[121.0,48.9]}]}]}
+   data:fs<=11?[{name:'北満州',value:[124.5,48.0]},{name:'南満州',value:[124.0,42.3]},{name:'熱河',value:[118.6,42.4]}]:[{name:'北満州\n1935年までロシア・ソ連の鉄道',value:[124.5,48.6]},{name:'南満州\n1905年から日本の勢力圏（満鉄）',value:[124.2,41.9]},{name:'熱河\n1933年から満州国',value:[118.6,42.6]},{name:'長春（新京）あたりが南北の境（目安）',value:[128.6,44.15]},{name:'東清鉄道（北満鉄道）',value:[121.0,48.9]}]}]}
 function regionOff(){return regionSeries().map(x=>Object.assign(x,{data:[]}))}
 
 let MINI=null;const BC=('BroadcastChannel' in window)?new BroadcastChannel('anojidai-map'):null;
@@ -535,6 +535,7 @@ function miniMap(){const s=SL[cur],box=document.getElementById('minibox');
  if(box.classList.contains('closed'))return;
  const f=document.getElementById('miniframe');try{f.contentWindow.postMessage(msg,location.origin)}catch(e){}}
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.type==='hello')miniMap()});
+document.getElementById('miniframe').addEventListener('load',()=>{miniMap();setTimeout(miniMap,800);setTimeout(miniMap,2000)});
 document.getElementById('minitog').onclick=()=>{const b=document.getElementById('minibox');b.classList.toggle('closed');document.getElementById('minitog').textContent=b.classList.contains('closed')?'地図を見る':'かくす';miniMap()};
 document.getElementById('minipop').onclick=()=>{window.open('../map/?sync=1','anojidai_map');setTimeout(miniMap,1500)};
 if(BC)BC.onmessage=e=>{if(e.data&&e.data.type==='hello')miniMap()};
