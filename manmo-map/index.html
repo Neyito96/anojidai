@@ -202,7 +202,7 @@ function mkSeries(y,zb){zb=zb||11;const poly=(id,P,fill)=>({id:id,type:'custom',
  if(y==='old')return [Object.assign(poly('manchu',MK33,'rgba(154,107,63,0.12)'),{renderItem:(pa,api)=>({type:'polygon',shape:{points:MK33.map(p=>api.coord(p))},style:{fill:'rgba(154,107,63,0.12)',stroke:'#7a4f2a',lineWidth:1.5,lineDash:[6,4]}})}),poly('mkRehe',REHE,null),lbl('mkLbl',[{name:'旧満州国（おおよその範囲）',value:[126,46.5]}])];
  const on=y&&y>=1932&&y<=1945,full=on&&y>=1933;
  return [poly('manchu',full?MK33:MK32,on?'rgba(154,107,63,0.55)':null),poly('mkRehe',REHE,full?'rgba(214,150,80,0.75)':null),
-  lbl('mkLbl',on?[{name:full?'満州国（おおよその範囲）':'満州国 1932年（おおよその範囲）',value:[126,46.5]}].concat(full?[{name:'熱河省 1933年に編入',value:[118.8,42.2]}]:[]):[])]}
+  lbl('mkLbl',on?[{name:full?'満州国（おおよその範囲）':'満州国 1932年（おおよその範囲）',value:[126,46.5]}].concat(full?[{name:'熱河省（1933年から満州国）',value:[118.8,42.2]}]:[]):[])]}
 
 
 let MKMODE=null;

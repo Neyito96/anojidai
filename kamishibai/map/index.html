@@ -407,7 +407,7 @@ function mkSeries(y,zb){zb=zb||11;const poly=(id,P,fill)=>({id:id,type:'custom',
  const lbl=(id,arr)=>({id:id,type:'scatter',coordinateSystem:'geo',z:zb+5,symbolSize:1,silent:true,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',fontWeight:'bold',fontSize:(window.innerWidth<600?10:(window.innerWidth<1100?12:15)),color:'#4a2e14',backgroundColor:'rgba(255,248,235,.85)',padding:[2,5],borderRadius:5},data:arr});
  const on=y&&y>=1932&&y<=1945,full=on&&y>=1933;
  return [poly('manchu',full?MK33:MK32,on?'rgba(154,107,63,0.55)':null),poly('mkRehe',REHE,full?'rgba(214,150,80,0.75)':null),
-  lbl('mkLbl',on?[{name:full?'満州国（おおよその範囲）':'満州国 1932年（おおよその範囲）',value:[126,46.5]}].concat(full?[{name:'熱河省 1933年に編入',value:[118.8,42.2]}]:[]):[])]}
+  lbl('mkLbl',on?[{name:full?'満州国（おおよその範囲）':'満州国 1932年（おおよその範囲）',value:[126,46.5]}].concat(full?[{name:'熱河省（1933年から満州国）',value:[118.8,42.2]}]:[]):[])]}
 
 // ===== 年表タブと連動（BroadcastChannel） =====
 (function(){if(!('BroadcastChannel' in window))return;const bc=new BroadcastChannel('anojidai-map');
