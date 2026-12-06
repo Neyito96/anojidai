@@ -31,6 +31,10 @@
 
 これまでの変更と、きっかけになった声は [CHANGELOG.md](CHANGELOG.md) にまとめています。
 
+## 意見箱に届いた声
+
+意見箱「いっしょに作ろう」に届いた声のまとめと分析は [docs/feedback/](docs/feedback/) にあります。
+
 ## 進め方
 
 作業は Issue ごとに分け、ブランチと Pull Request で進めます。誤りや追加の資料の情報は Issue でお知らせください。
