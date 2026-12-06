@@ -241,7 +241,7 @@ ${S('中川村歴史民俗資料館 特別展冊子、『鍬を握る』15ペー
 ${Q('鉄道ができると、人やものの動きはどう変わるだろう？')}
 ${S('平井廣一「満州国国有鉄道の委託経営に関する一考察」（北星論集）ほか')}`)},
 
-{key:'regions',label:'3つの地域',center:[125.5,45.5],zoom:4.6,html:()=>R(`<span class="kicker">4まいめのつづき</span><h2>満州の中の3つの地域</h2><p>「満州」と言っても、中は同じではありませんでした。</p><p><b style="color:#9a6b3f">■ 南満州</b>：日露戦争（1905年）のあと、日本が鉄道（満鉄）と港を手に入れた地域。</p><p><b style="color:#5c78a0">■ 北満州</b>：{長春|ちょうしゅん}（新京）より北。ロシア（のちのソ連）の鉄道（<b style="color:#D9534A">赤い線</b>）が通り、1935年に満州国が買い取るまでソ連のものでした。</p><p><b style="color:#d69650">■ {熱河|ねっか}</b>：1933年に日本軍が占領し、満州国に入れた地域。</p><p>日本は<b>南から北へ</b>広げていき、開拓団の多くは、いちばん北の<b>ソ連とのさかい目</b>の近くに置かれました。だから1945年8月、まっさきにソ連軍とぶつかったのです。</p><p style="font-size:.85em;color:#6b6457">南北の境は日本とロシアの{秘密|ひみつ}の約束で決められ、正確な線は研究者でも意見が分かれます。地図の線は目安です。</p>${S('外務省 外交史料館「日露協約」解説、FRUS 1935年 第3巻（北満鉄道譲渡の報告）、世界史の窓「熱河作戦」、Wikipedia「ポーツマス条約」「東清鉄道」')}`)},
+{key:'regions',label:'3つの地域',center:[125.0,45.2],zoom:6.0,html:()=>R(`<span class="kicker">4まいめのつづき</span><h2>満州の中の3つの地域</h2><p>「満州」と言っても、中は同じではありませんでした。</p><p><b style="color:#9a6b3f">■ 南満州</b>：日露戦争（1905年）のあと、日本が鉄道（満鉄）と港を手に入れた地域。</p><p><b style="color:#5c78a0">■ 北満州</b>：{長春|ちょうしゅん}（新京）より北。ロシア（のちのソ連）の鉄道（<b style="color:#D9534A">赤い線</b>）が通り、1935年に満州国が買い取るまでソ連のものでした。</p><p><b style="color:#d69650">■ {熱河|ねっか}</b>：1933年に日本軍が占領し、満州国に入れた地域。</p><p>日本は<b>南から北へ</b>広げていき、開拓団の多くは、いちばん北の<b>ソ連とのさかい目</b>の近くに置かれました。だから1945年8月、まっさきにソ連軍とぶつかったのです。</p><p style="font-size:.85em;color:#6b6457">南北の境は日本とロシアの{秘密|ひみつ}の約束で決められ、正確な線は研究者でも意見が分かれます。地図の線は目安です。</p>${S('外務省 外交史料館「日露協約」解説、FRUS 1935年 第3巻（北満鉄道譲渡の報告）、世界史の窓「熱河作戦」、Wikipedia「ポーツマス条約」「東清鉄道」')}`)},
 {key:'spread',label:'どこへ',center:[127.5,45.0],zoom:5.2,html:()=>R(`<span class="kicker">5まいめ</span><h2>北の、国境の近くへ</h2>
 <p>長野県から行った開拓団は<b>67</b>。その多くが、ソ連（いまのロシアなど）との国境に近い、満州の北東部でした。</p>
 <p>はじめは、広い畑と、{床|ゆか}があたたかい「オンドル」のある家で、よい暮らしができた人もいたそうです。</p>
@@ -340,8 +340,9 @@ function regionSeries(zb,fs){zb=zb||11;fs=fs||12;
   {id:'rgLine',type:'lines',coordinateSystem:'geo',polyline:true,z:zb+1,silent:true,lineStyle:{color:'#fff',width:2,type:'dashed',opacity:.9},data:[{coords:NS_LINE}]},
   {id:'rgCER',type:'lines',coordinateSystem:'geo',polyline:true,z:zb+2,silent:true,lineStyle:{color:'#D9534A',width:3,opacity:.95},data:CER.map(c=>({coords:c}))},
   {id:'rgLbl',type:'scatter',coordinateSystem:'geo',z:zb+5,symbolSize:1,silent:true,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',fontWeight:'bold',fontSize:fs,color:'#3b2a18',backgroundColor:'rgba(255,248,235,.9)',padding:[3,6],borderRadius:6,lineHeight:fs+4},
-   data:fs<=11?[{name:'北満州',value:[124.5,48.0]},{name:'南満州',value:[124.0,42.3]},{name:'熱河',value:[118.6,42.4]}]:[{name:'北満州\n1935年までロシア・ソ連の鉄道',value:[124.5,48.6]},{name:'南満州\n1905年から日本の勢力圏（満鉄）',value:[124.2,41.9]},{name:'熱河\n1933年から満州国',value:[118.6,42.6]},{name:'長春（新京）あたりが南北の境（目安）',value:[128.6,44.15]},{name:'東清鉄道（北満鉄道）',value:[121.0,48.9]}]}]}
-function regionOff(){return regionSeries().map(x=>Object.assign(x,{data:[]}))}
+   data:[{name:'北満州',value:[124.5,48.0]},{name:'南満州',value:[124.0,42.3]},{name:'熱河',value:[118.6,42.4]}]},
+  {id:'rgLbl2',type:'scatter',coordinateSystem:'geo',z:zb+5,symbolSize:1,silent:true,itemStyle:{color:'rgba(0,0,0,0)'},label:{show:true,formatter:'{b}',fontWeight:'bold',fontSize:Math.max(10,fs-4),color:'#fff',textBorderColor:'rgba(0,0,0,.55)',textBorderWidth:3},data:fs<=12?[]:[{name:'赤い線＝東清鉄道（1935年までソ連）',value:[121.2,49.9]},{name:'白い点線＝南北の境（目安）',value:[133.6,43.0]}]}]}
+function regionOff(){return regionSeries(11,15).map(x=>Object.assign(x,{data:[]}))}
 
 
 // ===== 船の航路（海の上を通る、厳密でない目安） =====
@@ -386,7 +387,7 @@ function seriesFor(key){
  S.push(lines('zanL',on(['zanryu'])?[L([P.harbin,P.nagano],'永住帰国')]:[],GOLD,3,0.3,5));
  return S;
 }
-const LABELS={think:'東アジア',rail:'満鉄（南満州鉄道）と満州国国有鉄道（概略）',episodes:'関連エピソード配信集',start:'東アジア（現在の国境）',nakagawa:'長野県 中川村',nagano:'長野県：開拓団を送り出した郡・地域',route:'渡満の道（概略）',spread:'県関係の開拓団67（位置は概略）',soviet:'1945年8月9日 ソ連侵攻（概略）',flight:'逃避行と開拓団ごとの死亡者',siberia:'抑留された主な地域（西はウクライナから東はカムチャッカまで）',return:'引揚げの港',zanryu:'中国から日本へ',sources:'東アジア'};
+const LABELS={regions:'満州の中の3つの地域（境は目安）',think:'東アジア',rail:'満鉄（南満州鉄道）と満州国国有鉄道（概略）',episodes:'関連エピソード配信集',start:'東アジア（現在の国境）',nakagawa:'長野県 中川村',nagano:'長野県：開拓団を送り出した郡・地域',route:'渡満の道（概略）',spread:'県関係の開拓団67（位置は概略）',soviet:'1945年8月9日 ソ連侵攻（概略）',flight:'逃避行と開拓団ごとの死亡者',siberia:'抑留された主な地域（西はウクライナから東はカムチャッカまで）',return:'引揚げの港',zanryu:'中国から日本へ',sources:'東アジア'};
 
 function render(){
  const s=STEPS[cur];
