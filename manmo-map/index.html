@@ -234,6 +234,7 @@ function seaLines(id,data,color,width){return {id:id,type:'lines',coordinateSyst
 const SITENAV='<nav class="sitenav" aria-label="ほかのページ"><a href="../">🏠 トップ</a><a href="../timeline/">📜 年表</a><a href="../kamishibai/timeline/">📖 紙芝居・年表</a><a href="../kamishibai/map/">🗺 紙芝居・地図</a><a href="../join/">📮 意見を送る</a></nav>';
 let LBLSCALE=1;
 function FSZ(){return Math.round((window.innerWidth<600?12:(window.innerWidth<1100?15:21))*LBLSCALE)}
+function resync(){clearTimeout(window.__rs);window.__rs=setTimeout(()=>{try{chart.setOption({series:chart.getOption().series})}catch(e){}},40)}
 function seriesFor(key){
  const on=k=>k.includes(key);
  const S=[];
@@ -285,7 +286,7 @@ function render(){
  dots.querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-current',i===cur?'true':'false'); if(i===cur){const l=b.offsetLeft-dots.offsetLeft, r=l+b.offsetWidth; if(l<dots.scrollLeft||r>dots.scrollLeft+dots.clientWidth) dots.scrollLeft=Math.max(0,l-dots.clientWidth/2+b.offsetWidth/2);}});
  window.scrollTo(0,0); document.documentElement.scrollLeft=0; document.body.scrollLeft=0;
  MKMODE=null;mkMark();
- if(chart){chart.setOption({geo:{center:s.center,zoom:s.zoom*ZF()},series:seriesFor(s.key)});}
+ if(chart){chart.setOption({geo:{center:s.center,zoom:s.zoom*ZF()},series:seriesFor(s.key)});resync();}
 }
 function mkMark(){const y=String(mkYearFor(STEPS[cur].key));document.querySelectorAll('#mkctl button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.y===y?'true':'false'))}
 document.getElementById('mkctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MKMODE=b.dataset.y==='old'?'old':+b.dataset.y;mkMark();if(chart)chart.setOption({series:mkSeries(MKMODE)})});
@@ -308,7 +309,7 @@ const el=document.getElementById('mapbox');
 if(typeof echarts==='undefined'){const d=document.createElement('div');d.className='err';d.textContent='地図ライブラリを読み込めませんでした。通信環境を確認してください。物語パネルは読めます。';el.appendChild(d)}
 else{
  chart=echarts.init(el,null,{renderer:'canvas'});
- chart.setOption({
+ chart.setOption({animationDurationUpdate:0,
   backgroundColor:'transparent',
   tooltip:{trigger:'item',confine:true,backgroundColor:'rgba(247,245,239,.97)',borderColor:'#9A6B3F',textStyle:{color:'#16191a',fontSize:13},formatter:function(p){const k=p.data&&p.data.k;const cm=p.data&&p.data.camp;if(cm)return '<b>'+p.name+'</b><br><span style="color:#C0261B">'+cm[0]+'</span>'+(cm[1]?'<br>'+cm[1]:'')+'<br><small>'+cm[2]+'</small>';if(k)return '<b>'+k.n+'. '+k.name+'</b>'+(KRUBY[k.n]?'（'+KRUBY[k.n]+'）':'')+(NKCOL[k.n]?'<br><span style="color:#8a6a1e">中川村から：'+NKCOL[k.n]+'</span>':'')+'<br>在籍 '+fmt(k.zaiseki)+'人<br><span style="color:#C0261B">死亡 '+fmt(k.shibo)+'人</span><br>帰還 '+fmt(k.kikan)+'人<br>送り出し：'+k.okuri;return p.name||''}},
   geo:{map:'world',roam:true,center:STEPS[0].center,zoom:STEPS[0].zoom*ZF(el.clientWidth),scaleLimit:{min:1,max:80},silent:true,
@@ -316,11 +317,11 @@ else{
    regions:[{name:'Japan',itemStyle:{areaColor:GREEN}},{name:'China',itemStyle:{areaColor:'#D8C7A3'}},{name:'Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Dem. Rep. Korea',itemStyle:{areaColor:'#C9B48C'}},{name:'Mongolia',itemStyle:{areaColor:'#BDB294'}},{name:'Russia',itemStyle:{areaColor:'#B7AE98'}},{name:'Taiwan',itemStyle:{areaColor:'#C9B48C'}}]},
   series:seriesFor(STEPS[0].key)
  });
- const ro=new ResizeObserver(()=>{chart.resize()}); ro.observe(el);
+ let rst=null;const ro=new ResizeObserver(()=>{chart.resize();clearTimeout(rst);rst=setTimeout(()=>{try{chart.setOption({series:chart.getOption().series})}catch(e){}},30)}); ro.observe(el);
  let rt=null;chart.on('georoam',()=>{clearTimeout(rt);rt=setTimeout(()=>{try{const z=chart.getOption().geo[0].zoom,base=STEPS[cur].zoom*ZF();const sc=Math.max(1,Math.min(1.8,Math.sqrt(z/base)));if(Math.abs(sc-LBLSCALE)>0.05){LBLSCALE=sc;chart.setOption({series:seriesFor(STEPS[cur].key)})}}catch(e){}},150)});
 window.addEventListener('wheel',e=>{if(e.ctrlKey&&!e.target.closest('#map'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
- const refit=()=>{try{chart.resize();const o=chart.getOption();chart.setOption({geo:{center:o.geo[0].center,zoom:o.geo[0].zoom}})}catch(e){}};document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(refit,60)});window.addEventListener('pageshow',()=>setTimeout(refit,60));
+ const refit=()=>{try{chart.resize();if(document.documentElement.classList.contains('embed')){chart.setOption({series:chart.getOption().series})}else{const o=chart.getOption();const c=o.geo[0].center,z=o.geo[0].zoom;chart.setOption({geo:{center:c,zoom:z},series:seriesFor(STEPS[cur].key)});resync()}}catch(e){}};document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(refit,60)});window.addEventListener('pageshow',()=>setTimeout(refit,60));
  window.addEventListener('resize',()=>{chart.resize(); document.documentElement.scrollLeft=0; document.body.scrollLeft=0;});
 }
 render();
@@ -328,7 +329,7 @@ render();
 // ===== 年表タブと連動（BroadcastChannel） =====
 (function(){if(!('BroadcastChannel' in window))return;const bc=new BroadcastChannel('anojidai-map');
  bc.onmessage=e=>{const d=e.data;if(!d||d.type!=='place'||!chart)return;
-  chart.setOption({geo:{center:[d.lon,d.lat],zoom:Math.max(d.zoom*1.2,1.2)},series:(d.year?mkSeries(d.year):[]).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:[{name:d.name,value:[d.lon,d.lat]}]}])});
+  chart.setOption({geo:{center:[d.lon,d.lat],zoom:Math.max(d.zoom*1.2,1.2)},series:(d.year?mkSeries(d.year):[]).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:[{name:d.name,value:[d.lon,d.lat]}]}])});resync();
   let t=document.getElementById('tlsyncbadge');if(!t){t=document.createElement('div');t.id='tlsyncbadge';t.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#D9534A;color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:4px 10px';document.body.appendChild(t)}t.textContent='🔗 年表と連動中：'+d.name};
  bc.postMessage({type:'hello'});})();
 }
