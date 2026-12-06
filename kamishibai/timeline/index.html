@@ -300,7 +300,7 @@ SL.push({ch:8,c:'red',h:`<span class="kicker">さいごの1まい</span><h2>「�
 <p>開拓団の人たちは、国にすすめられて海をわたり、つらい目にあいました。いっぽうで、満州の人たちから土地を取り上げた側でもありました。新聞も、はじめは軍に{厳|きび}しかったのに、だんだん軍を{応援|おうえん}するようになりました。</p>
 <div class="q"><b>💬 だれかと話してみよう</b><p>① いちばん心に残った一枚はどれ？ なぜ？<br>② みんなが同じ方向を向いているとき、「ちがうと思う」と言えるには、何が必要だろう？<br>③ ニュースを見るとき、どんなことに気をつけたい？</p></div>
 <p>正しい答えは、ひとつではありません。考えつづけることが、だいじです。</p>
-<div class="thanks"><b>🙏 この紙芝居を、いっしょに育ててくれた人</b><ul><li>キリモチさん（小6）：クイズのしくみ（まちがえても先へ進めて、その場で解説）</li><li>意見箱の中学生の方：星の集め方を分かりやすく</li></ul><p>あなたのアイデアも <a href="../../join/">📮 意見箱</a> から送ってね。</p></div>
+<div class="thanks"><b>🙏 この紙芝居を、いっしょに育ててくれた人</b><ul><li>キリモチさん（小6）：クイズのしくみ（まちがえても先へ進めて、その場で解説）</li></ul><p>あなたのアイデアも <a href="../../join/">📮 意見箱</a> から送ってね。</p></div>
 <p><a href="../map/">紙芝居・地図へ →</a></p>
 ${ERAS[7].tail||''}`});
 
@@ -359,7 +359,7 @@ function answer(i){const s=SL[cur],st=QS_STATE[s.qid],qq=s.quiz;if(st.done)retur
  else{st.msg=`ざんねん！ こたえは「<b>${qq.o[qq.a]}</b>」でした。`;}
  go(cur)}
 function badge(){return badgeInfo().name}
-document.addEventListener('click',e=>{if(e.target.id==='starhelp')toast('⭐の集め方：クイズ（🎮チャレンジ）に正解すると⭐10。まちがえても、こたえと解説が出て先へ進めます。⭐がたまるとバッジが上がります（意見箱の中学生の方のアイデア）',6000)});
+document.addEventListener('click',e=>{if(e.target.id==='starhelp')toast('⭐の集め方：クイズ（🎮チャレンジ）に正解すると⭐10。まちがえても、こたえと解説が出て先へ進めます。⭐がたまるとバッジが上がります',6000)});
 function nextSlide(){const s=SL[cur];if(cur>=SL.length-1){toast('おしまい。おつかれさま！');return}go(cur+1)}
 function doReview(){const s=SL[cur];RET=cur;const i=SL.findIndex(x=>!x.quiz&&x.h.includes(s.quiz.back));go(i>=0?i:cur,true);}
 function doReturn(){const r=RET;RET=null;go(r)}
