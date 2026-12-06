@@ -466,7 +466,7 @@ function fxSeries(fx,phase){const on=fx==='kurofune';phase=phase||2;
   if(EMB&&first){first=false;chart.setOption({animation:false});chart.setOption({series:chart.getOption().series.map(x=>({id:x.id,data:[]}))})}
   const reg=/南・北・熱河/.test(d.name);
   const AS={center:[d.lon,d.lat],zoom:EMB?Math.min(Math.max(d.zoom*1.6,1.6),8.5):Math.max(d.zoom*1.2*ZF(),1.4)};const W1=(EMB&&d.fx==='kurofune'&&!d._p2);
-  chart.setOption({geo:W1?{center:[30,8],zoom:1.15}:AS,series:(reg?regionSeries(11,EMB?11:FSZ()).concat(mkSeries(null)):(d.year?mkSeries(d.year):[]).concat(regionOff())).concat(EMB?fxSeries(d.fx,W1?1:2):[]).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:EMB?'{b}':'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:(EMB&&(reg||d.fx))?[]:[{name:d.name.replace(/（.*）/,''),value:[d.lon,d.lat]}]}])});
+  try{chart.setOption({geo:W1?{center:[30,8],zoom:1.15}:AS,series:(reg?regionSeries(11,EMB?11:FSZ()).concat(mkSeries(null)):(d.year?mkSeries(d.year):[]).concat(regionOff())).concat(EMB?fxSeries(d.fx,W1?1:2):[]).concat([{id:'tlsync',type:'effectScatter',coordinateSystem:'geo',z:20,symbolSize:16,rippleEffect:{scale:4,brushType:'stroke'},itemStyle:{color:'#D9534A'},label:{show:true,position:'right',formatter:EMB?'{b}':'📍 年表：{b}',fontWeight:'bold',color:'#fff',backgroundColor:'rgba(217,83,74,.9)',padding:[3,8],borderRadius:8},data:(EMB&&(reg||d.fx))?[]:[{name:d.name.replace(/（.*）/,''),value:[d.lon,d.lat]}]}])});}catch(err){window.__maperr=String(err);try{chart.setOption({geo:AS})}catch(e){}}
   resync();
   if(W1){clearTimeout(window.__fly);window.__fly=setTimeout(()=>{if(last===d)onPlace(Object.assign({},d,{_p2:true}))},4500)}
   if(EMB){clearTimeout(window.__rf);window.__rf=setTimeout(()=>{try{chart.resize();chart.setOption({series:chart.getOption().series})}catch(e){}},80);return}let t=document.getElementById('tlsyncbadge');if(!t){t=document.createElement('div');t.id='tlsyncbadge';t.style.cssText='position:fixed;top:8px;right:8px;z-index:50;background:#D9534A;color:#fff;font-weight:700;font-size:13px;border-radius:14px;padding:4px 10px';document.body.appendChild(t)}t.textContent='🔗 年表と連動中：'+d.name};
@@ -476,5 +476,5 @@ function fxSeries(fx,phase){const on=fx==='kurofune';phase=phase||2;
  bc.postMessage({type:'hello'});})();
 }
 </script>
-</body>
+<script>if(document.documentElement.classList.contains('embed')){setTimeout(()=>{if(typeof echarts==='undefined'){document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:14px sans-serif;color:#fff;background:rgba(0,0,0,.35);text-align:center;padding:10px">地図を読みこめませんでした。<br>電波のよいところで再読み込みしてね</div>')}},5000)}</script></body>
 </html>
