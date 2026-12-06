@@ -3,39 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>あの時代 ― anojidai</title>
+<title>「あの時代」は遠くない ― 中川村から満州へ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--sea:#0B4870;--jp:#3F7D58;--mc:#9A6B3F;--red:#C0261B;--paper:#F7F5EF;--ink:#16191a}
+:root{--sky:#DCEEF7;--sea:#2f5f86;--paper:#FFF8EC;--ink:#3b3a36;--gold:#F2C14E}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.7 "Noto Sans JP",sans-serif;color:var(--ink);background:var(--paper)}
-header{background:var(--sea);color:#fff;padding:clamp(40px,8vw,96px) max(5vw,16px)}
-h1{font-family:"Noto Serif JP",serif;font-size:clamp(36px,6vw,56px);line-height:1.1;margin:0 0 12px}
-header p{margin:0;font-size:18px;color:#d8e6ee}
-main{max-width:960px;margin:0 auto;padding:40px max(5vw,16px);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-a.card{display:block;text-decoration:none;color:inherit;background:#fff;padding:22px;border-top:5px solid var(--mc)}
-a.card.jp{border-top-color:var(--jp)}
-a.card.kami{border-top-color:#FFD970;border-radius:18px}
-a.card h2{font-family:"Noto Serif JP",serif;font-size:22px;margin:0 0 6px}
-a.card:hover h2,a.card:focus-visible h2{color:var(--red)}
-a.card:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
-.soon{opacity:.6}
-footer{max-width:960px;margin:0 auto;padding:0 max(5vw,16px) 40px;font-size:13px;color:#4b5552}
+html,body{margin:0}
+body{font-family:"Zen Maru Gothic",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#DCEEF7 0,#F7EEDC 60%);min-height:100svh;line-height:1.6}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 20px;min-height:100svh;display:flex;flex-direction:column;gap:12px}
+header{text-align:center}
+.hello{display:inline-block;background:#fff;border-radius:999px;padding:3px 14px;font-size:13px;font-weight:700;color:var(--sea);box-shadow:0 2px 0 #c9dbe6}
+h1{margin:8px 0 2px;font-size:clamp(26px,7.6vw,40px);font-weight:900;line-height:1.25;color:#24496a}
+.lead{margin:0;font-size:clamp(14px,3.8vw,17px);font-weight:500}
+.lead b{color:#b5472e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+a.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-decoration:none;color:inherit;background:#fff;border-radius:18px;padding:12px 12px 10px;box-shadow:0 3px 0 rgba(0,0,0,.08);min-height:96px;transition:transform .1s}
+a.tile:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+a.tile:focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.ico{font-size:28px;line-height:1}
+.t{font-weight:900;font-size:17px;line-height:1.3}
+.d{font-size:12.5px;color:#6b6457;line-height:1.45}
+a.tile.kids{background:#FFF3C4}
+a.tile.big{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;background:var(--gold);min-height:auto;padding:14px 16px}
+a.tile.big .ico{font-size:36px}
+a.tile.big .t{font-size:19px}
+a.tile.big .d{color:#5a4510}
+.sec{font-size:12px;font-weight:700;color:#6b6457;margin:2px 4px -4px}
+a.tile.join{background:#E8F4EA}
+footer{margin-top:auto;text-align:center;font-size:11.5px;color:#6b6457}
 </style>
 </head>
 <body>
+<div class="wrap">
 <header>
-<h1>あの時代</h1>
-<p>「あの時代」は遠くない。長野県・中川村の人々の歩みから、近代日本と大陸の歴史を数字と地図でたどる。</p>
+ <span class="hello">長野県・中川村から</span>
+ <h1>「あの時代」は遠くない</h1>
+ <p class="lead">むかし、この村から<b>393人</b>が満州へわたりました。<br>なぜ？ どうなったの？ 地図と年表でたどってみよう。</p>
 </header>
-<main>
-<a class="card" href="manmo-map/"><h2>満蒙開拓の地図</h2><p>中川村から満州へ。渡満、ソ連侵攻、逃避行、抑留、引揚げ、残留と帰国を地図でたどる。</p></a>
-<a class="card jp" href="timeline/"><h2>年表</h2><p>1894年の日清戦争から1945年の敗戦、そしてその後まで。</p></a>
-<a class="card kami" href="kamishibai/map/"><h2>紙芝居・地図</h2><p>小学校高学年〜中学生向け。やさしい言葉と「かんがえてみよう」で、中川村から満州へのお話をたどる。</p></a>
-<a class="card kami" href="kamishibai/timeline/"><h2>紙芝居・年表</h2><p>小学校高学年〜中学生向け。一枚ずつめくる年表。ふりがな付き。</p></a>
-<a class="card kami" href="join/"><h2>📮 いっしょに作ろう</h2><p>小学生・中学生も大歓迎。むずかしい言葉、まちがい、クイズのアイデアを送ってね。みんなの声でサイトを育てます。</p></a>
-</main>
-<footer>数字は出典を確認できたものだけを掲載。出典は各ページに記載しています。</footer>
+
+<div class="grid">
+ <a class="tile big" href="kamishibai/timeline/"><span class="ico">📖</span><span><span class="t">まずはここから！ 紙芝居</span><br><span class="d">めくって、クイズに答えて、⭐をあつめよう</span></span></a>
+
+ <div class="sec" style="grid-column:1/-1">こども向け（小学校高学年〜）</div>
+ <a class="tile kids" href="kamishibai/timeline/"><span class="ico">🕰</span><span class="t">紙芝居・年表</span><span class="d">ふりがな付き。読み上げも</span></a>
+ <a class="tile kids" href="kamishibai/map/"><span class="ico">🗺</span><span class="t">紙芝居・地図</span><span class="d">中川村から満州へ</span></a>
+
+ <div class="sec" style="grid-column:1/-1">おとな向け（くわしく）</div>
+ <a class="tile" href="timeline/"><span class="ico">📜</span><span class="t">年表</span><span class="d">黒船から戦後まで</span></a>
+ <a class="tile" href="manmo-map/"><span class="ico">🧭</span><span class="t">地図</span><span class="d">渡満・逃避行・引揚げ</span></a>
+
+ <a class="tile big join" href="join/"><span class="ico">📮</span><span><span class="t">いっしょに作ろう</span><br><span class="d">むずかしい言葉、まちがい、クイズのアイデアを教えてね</span></span></a>
+</div>
+
+<footer>数字は出典を確かめたものだけをのせています（出典は各ページに）。</footer>
+</div>
 </body>
 </html>
