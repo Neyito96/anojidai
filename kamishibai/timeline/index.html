@@ -133,8 +133,6 @@ a{color:var(--sea2)}
 #starhelp{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:50%;width:22px;height:22px;font:700 13px/1 inherit;cursor:pointer;margin:0 6px 0 2px;padding:0}
 .thanks{background:#FFF3C4;border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}.thanks ul{margin:6px 0;padding-left:1.2em}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/dist/echarts.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/echarts@4.9.0/map/js/world.js"></script>
 </head>
 <body>
 <header>
@@ -143,7 +141,7 @@ a{color:var(--sea2)}
   <div class="pbar" id="pbar"><span id="pts">⭐ 0</span><button type="button" id="starhelp" aria-label="星の集め方">？</button><div class="track"><i id="pfill"></i></div><span id="pmax" style="font-size:12px;opacity:.8"></span></div><div class="chips" id="chips"></div>
   <div class="tbar" id="tbar"><div class="tline"></div><div id="tticks"></div><div class="tchar" id="tchar"><svg viewBox="0 0 40 44" width="30" height="33" aria-hidden="true"><ellipse cx="20" cy="41" rx="10" ry="2.5" fill="#00000030"/><rect x="11" y="24" width="18" height="14" rx="7" fill="#4E9A6A"/><circle cx="20" cy="16" r="11" fill="#FFE2B8"/><path d="M8 13 Q20 0 32 13 Z" fill="#C08A5B"/><rect x="6" y="12" width="28" height="3" rx="1.5" fill="#9A6B3F"/><circle cx="16" cy="18" r="1.6" fill="#3b3a36"/><circle cx="24" cy="18" r="1.6" fill="#3b3a36"/><path d="M16 22 Q20 25 24 22" stroke="#3b3a36" stroke-width="1.5" fill="none" stroke-linecap="round"/><rect x="26" y="26" width="7" height="9" rx="2" fill="#FFD970"/></svg><span id="tyear"></span></div><span class="tdir" id="tdir"></span></div>
 </header>
-<div class="minibox" id="minibox" hidden><div class="minihead"><span id="mininame"></span><span><button id="minipop" class="minibtn">🗺 地図を別タブで開く（連動）</button><button id="minitog" class="minibtn">かくす</button></span></div><div id="mini"><iframe id="miniframe" src="../map/?embed=1&v=20261206" title="地図（ページに合わせて動きます）"></iframe></div></div>
+<div class="minibox" id="minibox" hidden><div class="minihead"><span id="mininame"></span><span><button id="minipop" class="minibtn">🗺 地図を別タブで開く（連動）</button><button id="minitog" class="minibtn">かくす</button></span></div><div id="mini"><iframe id="miniframe" src="../map/?embed=1&v=20261206c" title="地図（ページに合わせて動きます）"></iframe></div></div>
 <main id="main"></main>
 <nav>
   <button id="prev" aria-label="前のページ"><svg viewBox="0 0 24 24" fill="none" stroke="#B8860B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 Q9 12 15 19"/></svg></button>
